@@ -167,6 +167,14 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
   #sheet{left:0;right:0;bottom:0;top:auto;width:auto;max-width:none;height:82vh;border-radius:22px 22px 0 0;transform:translateY(105%)}
   #sheet header .grab{display:block;position:absolute;left:50%;top:7px;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:var(--line)}
 }
+/* 提醒事項 */
+.n .r,.task .r{display:inline-block;margin-top:5px;font-size:11.5px;color:var(--accent);font-weight:500}.task .r{display:block;margin-top:2px}
+.rf{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;margin:8px 0 4px;font-size:14px}.rf label{color:var(--ink2)}
+.rf select,.rf input[type=date],.rf input[type=time]{font:inherit;font-size:16px;color:inherit;background:var(--bg);border:0;border-radius:9px;padding:7px 9px;min-width:0;max-width:100%}
+.rf .c{display:flex;gap:6px;flex-wrap:wrap}.rf .c button{font-size:13px;padding:5px 10px;border-radius:14px;background:var(--bg)}.rf .c button.on{background:var(--accent);color:#fff}
+.rnote{font-size:12.5px;color:var(--ink2);line-height:1.5;margin:6px 0}.rl{margin:14px 0 2px;font-size:13px;font-weight:600;color:var(--ink2)}
+.ritem{display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.ritem>div{flex:1;min-width:0;overflow-wrap:anywhere}.ritem small{display:block;color:var(--ink2);font-size:12px}
+.ritem button,.rbar button{font-size:13px;padding:6px 10px;border-radius:10px;background:var(--bg);white-space:nowrap}.rbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.rbar .p{background:var(--accent);color:#fff}
 </style>
 </head>
 <body>
@@ -176,6 +184,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <div id="top" class="bar"><button id="bBoard"><span class="name" id="bname">無邊際</span><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M6 9l6 6 6-6"/></svg></button></div>
 <div id="tr" class="bar">
   <span id="dot" title="已同步"></span>
+  <button id="bRem" title="提醒事項"><svg class="i" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg></button>
   <button id="bArch" title="已完成"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M5 7l1 12a2 2 0 002 2h8a2 2 0 002-2l1-12M9 11l2 2 4-4"/></svg></button>
   <button id="bFit" title="看全部 (⇧1)"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/></svg></button>
 </div>
@@ -219,7 +228,8 @@ function askKey(msg){ return new Promise(res=>{ const sp=document.getElementById
 const localApi={ // used when opened outside Apps Script (preview / offline)
   loadData(){ const d=lsGet('wbj.server'); return {data:d?JSON.stringify(d):null,legacy:null} },
   saveData(json){ const d=JSON.parse(json); d.rev=uid(); d.updatedAt=Date.now(); lsSet('wbj.server',d); return {rev:d.rev,updatedAt:d.updatedAt} },
-  getRev(){ const d=lsGet('wbj.server'); return d?d.rev:null }
+  getRev(){ const d=lsGet('wbj.server'); return d?d.rev:null },
+  remList(){ throw new Error('還沒執行 setupReminders') }, remCmd(){}, remKey(){ return null }
 };
 function lsGet(k){ try{ return JSON.parse(localStorage.getItem(k)) }catch(e){ return null } }
 function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)) }catch(e){} }
@@ -324,7 +334,7 @@ function render(){
     const last=n.log&&n.log.length?n.log[n.log.length-1]:null;
     const hid=kids(n.id).filter(k=>!k.archived&&!isQuad(k)).length;
     e.innerHTML='<div class="t">'+(esc(n.text)||'<span style="color:var(--ink2);font-weight:400">未命名</span>')+'</div>'+
-      (n.body?'<div class="b">'+esc(n.body)+'</div>':'')+(n.log&&n.log.length?'<div class="l">'+n.log.map(l=>'<div><em>'+md(l.t)+'</em>'+esc(l.text)+'</div>').join('')+'</div>':'')+
+      (n.body?'<div class="b">'+esc(n.body)+'</div>':'')+(n.log&&n.log.length?'<div class="l">'+n.log.map(l=>'<div><em>'+md(l.t)+'</em>'+esc(l.text)+'</div>').join('')+'</div>':'')+remTag(n)+
       (n.collapsed&&hid?'<div class="k" data-k="1">'+hid+'</div>':'');
     nodesEl.appendChild(e); els.set(n.id,e);
   }
@@ -342,7 +352,7 @@ function renderMatrix(m){
   let h='<div class="h" data-mh="1"><span>← 緊急</span><span>不緊急 →</span></div>';
   qs.forEach((q,i)=>{ const Q=QUADS[i]; const ts=live(q.id);
     h+='<div class="q" data-q="'+q.id+'" style="--qc:'+Q[2]+'"><div class="qh"><b>'+esc(q.text||Q[0])+'</b><span>'+Q[1]+'</span><i>'+ts.length+'</i></div>'+
-      ts.map(t=>'<div class="task'+(t.color?' tinted':'')+(sel===t.id?' sel':'')+'" data-t="'+t.id+'"'+(t.color?' style="--tc:var(--'+t.color+')"':'')+'><span class="ck" data-ck="'+t.id+'" title="完成"></span><span class="tt">'+esc(t.text||'未命名')+(t.body?'<span class="tl">'+esc(t.body)+'</span>':'')+(t.log||[]).map(l=>'<span class="tl"><em>'+md(l.t)+'</em>'+esc(l.text)+'</span>').join('')+'</span></div>').join('')+
+      ts.map(t=>'<div class="task'+(t.color?' tinted':'')+(sel===t.id?' sel':'')+'" data-t="'+t.id+'"'+(t.color?' style="--tc:var(--'+t.color+')"':'')+'><span class="ck" data-ck="'+t.id+'" title="完成"></span><span class="tt">'+esc(t.text||'未命名')+(t.body?'<span class="tl">'+esc(t.body)+'</span>':'')+(t.log||[]).map(l=>'<span class="tl"><em>'+md(l.t)+'</em>'+esc(l.text)+'</span>').join('')+remTag(t)+'</span></div>').join('')+
       '<label class="addrow"><span class="ck"></span><input class="add" data-add="'+q.id+'" placeholder="新增事項" enterkeyhint="done"></label></div>' });
   box.innerHTML=h; nodesEl.appendChild(box);
 }
@@ -497,7 +507,7 @@ function pasteClip(parentId,pos){ if(!clip||!clip.length)return; snapshot(); con
   const top=addNode(parentId||null,r.text,pos); const map={[r.id]:top.id};
   for(const k of ['body','log','color','matrix','collapsed','mdx','mdy'])if(r[k]!==undefined)top[k]=JSON.parse(JSON.stringify(r[k]));
   const dx=top.x-r.x, dy=top.y-r.y; clip.slice(1).forEach(c=>map[c.id]=uid());
-  for(const c of clip.slice(1)){ const n=JSON.parse(JSON.stringify(c)); n.id=map[c.id]; n.parent=map[c.parent]||top.id; n.x=(c.x||0)+dx; n.y=(c.y||0)+dy; N()[n.id]=n; touch(n) }
+  for(const c of clip.slice(1)){ const n=JSON.parse(JSON.stringify(c)); n.id=map[c.id]; delete n.rem; n.parent=map[c.parent]||top.id; n.x=(c.x||0)+dx; n.y=(c.y||0)+dy; N()[n.id]=n; touch(n) }
   render(); select(top.id); save(); toast('已貼上「'+short(r.text)+'」') }
 function detach(id){ const n=N()[id]; if(!n||!n.parent)return; snapshot(); n.parent=null; delete n.mxq; touch(n); render(); select(id); save(); toast('已變成獨立主題') }
 function moveToQuad(id,qid){ const n=N()[id], q=N()[qid]; if(!n||!q)return; snapshot(); n.parent=qid; const sib=kids(qid).filter(k=>k.id!==id); n.order=(sib.length?Math.max(...sib.map(s=>s.order||0)):0)+1; touch(n); render(); save(); toast('已移到「'+QUADS[q.mxq-1][0]+'」') }
@@ -548,6 +558,7 @@ function openSheet(id){ const n=N()[id]; if(!n)return; sheetFor=id; const isTask
    '<div class="sec">每日進度</div><div class="logadd"><textarea id="sLog" rows="1" placeholder="今天做了什麼？"></textarea><button class="pill" id="sLogBtn">新增</button></div>'+
    '<div class="logs">'+(n.log||[]).map((l,i)=>({l,i})).reverse().map(({l,i})=>'<div class="log"><time>'+md(l.t)+'</time><div>'+esc(l.text)+'</div><button data-dl="'+i+'">刪除</button></div>').join('')+'</div>'+
    (isQuad(n)?'':'<div class="sec">'+(isTask?'這個事項的底色':'卡片底色')+'</div><div class="colors">'+COLORS.map(c=>'<button data-c="'+c+'" class="'+((n.color||'')===c?'on':'')+'" style="--c:'+(c?'var(--'+c+')':'transparent')+'"><i></i>'+CNAME[c]+'</button>').join('')+'</div>')+
+   (isQuad(n)?'':'<div id="sRem"></div>')+
    '<div class="rows">'+(canMx?'<button id="sMx">四象限待辦<span class="sw'+(n.matrix?' on':'')+'"></span></button>':'')+'<button class="danger" id="sDel">刪除</button></div>'+
    (isQuad(n)?'':'<button class="done" id="sDone">✓ 完成並收起來</button>');
   const ti=$('#sTitle'), bo=$('#sBody'); ti.value=n.text||''; bo.value=n.body||''; auto(ti); auto(bo);
@@ -558,6 +569,7 @@ function openSheet(id){ const n=N()[id]; if(!n)return; sheetFor=id; const isTask
   $('#sLog').oninput=e=>auto(e.target);
   sc.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>{ snapshot(); n.log.splice(+b.dataset.dl,1); if(!n.log.length)delete n.log; touch(n); render(); save(); openSheet(id) });
   sc.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ if(b.dataset.c)n.color=b.dataset.c; else delete n.color; touch(n); render(); save(); openSheet(id) });
+  if($('#sRem'))drawRem(n);
   if($('#sMx'))$('#sMx').onclick=()=>toggleMatrix(n);
   $('#sDel').onclick=()=>{ snapshot(); const t=n.text; delNode(id); sel=null; closeSheet(); render(); save(); toast('已刪除「'+short(t)+'」','復原',doUndo) };
   if($('#sDone'))$('#sDone').onclick=()=>archive(id);
@@ -571,6 +583,44 @@ function toggleMatrix(n){ snapshot();
   if(n.matrix){ delete n.matrix; touch(n); toast('已關閉四象限') }
   else { n.matrix=true; if(quadsOf(n).length<4){ QUADS.forEach((Q,i)=>{ const q={id:uid(),parent:n.id,order:-10+i,text:Q[0],mxq:i+1,x:n.x,y:n.y}; N()[q.id]=q; touch(q) }) } touch(n); toast('已開啟四象限') }
   render(); save(); openSheet(n.id) }
+
+/* ============ 提醒事項 ============ */
+let REM=lsGet('wbj.rem')||null;   // {lists,items,syncedAt}（上次讀到的）
+const REM_AL=[[1440,'前一天'],[120,'前 2 小時'],[0,'當下']];
+const remOn=n=>!!(n.rem&&n.rem.id);
+function remTag(n){ if(!remOn(n))return ''; return '<span class="r">⏰ '+(n.rem.due?esc(n.rem.due.slice(5).replace('-','/')):'提醒事項')+'</span>' }
+async function loadRem(){ const r=await call('remList'); REM=r; lsSet('wbj.rem',r); return r }
+function drawRem(n){ const box=$('#sRem'); if(!box)return; const on=remOn(n), r=n.rem||{}, d=(r.due||'').slice(0,10), t=(r.due||'').slice(11), al=r.alerts||REM_AL.map(a=>a[0]);
+  const lists=[...new Set([...(REM&&REM.lists||[]),...(r.list?[r.list]:[])])];
+  box.innerHTML='<div class="rows"><button id="rOn">放進提醒事項<span class="sw'+(on?' on':'')+'"></span></button></div>'+(on?
+    '<div class="rf"><label>清單</label><select id="rList"><option value="">預設清單</option>'+lists.map(l=>'<option'+(l===r.list?' selected':'')+' value="'+esc(l)+'">'+esc(l)+'</option>').join('')+'</select>'+
+    '<label>日期</label><input type="date" id="rD" value="'+esc(d)+'"><label>時間</label><input type="time" id="rT" value="'+esc(t)+'"'+(d?'':' disabled')+'>'+
+    (t?'<label>通知</label><div class="c">'+REM_AL.map(a=>'<button data-al="'+a[0]+'" class="'+(al.includes(a[0])?'on':'')+'">'+a[1]+'</button>').join('')+'</div>':'')+'</div>'+
+    '<div class="rnote">iPhone 下次同步時建立。之後改標題、時間或打勾，兩邊會互相更新。</div>':'');
+  const put=()=>{ touch(n); render(); if(sel)select(sel); $('#act').classList.remove('on'); save(); drawRem(n) };
+  $('#rOn').onclick=()=>{ snapshot(); if(on)delete n.rem; else n.rem={id:uid(),list:lsGet('wbj.remlist')||'',due:''}; put(); if(!on&&!REM)loadRem().then(()=>drawRem(n)).catch(()=>{}) };
+  if(!on)return;
+  $('#rList').onchange=e=>{ snapshot(); n.rem.list=e.target.value; lsSet('wbj.remlist',n.rem.list); put() };
+  const due=()=>{ const D=$('#rD').value, T=$('#rT').value; snapshot(); n.rem.due=D?D+(T?' '+T:''):''; put() };
+  $('#rD').onchange=due; $('#rT').onchange=due;
+  box.querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>{ snapshot(); const v=+b.dataset.al; n.rem.alerts=al.includes(v)?al.filter(x=>x!==v):[...al,v].sort((a,b)=>b-a); if(!n.rem.alerts.length)n.rem.alerts=['無']; else n.rem.alerts=n.rem.alerts.filter(x=>x!=='無'); put() }) }
+const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+$('#bRem').onclick=async()=>{ sheetFor=null; sheet.classList.add('on'); $('#act').classList.remove('on');
+  const draw=(state)=>{ const r=REM; const ago=r&&r.syncedAt?md(r.syncedAt)+' '+new Date(r.syncedAt).toTimeString().slice(0,5):'';
+    let h='<div style="font-size:22px;font-weight:700">提醒事項</div><div class="rnote">'+(state||(ago?'iPhone 上次同步：'+ago:'iPhone 還沒同步過'))+'</div><div class="rbar">'+(iOS?'<button class="p" id="rNow">現在同步</button>':'')+'<button id="rLoad">重新讀取</button><button id="rSet">設定</button></div>';
+    if(r)for(const l of r.lists){ const its=r.items.filter(i=>i.list===l); if(!its.length)continue; h+='<div class="rl">'+esc(l)+'</div>'+its.map(i=>'<div class="ritem"><div>'+esc(i.title||'未命名')+(i.due?'<small>'+esc(i.due.slice(5).replace('-','/'))+'</small>':'')+'</div>'+
+      (i.linked||i.put?'<small>已在白板</small>':'<button data-put="'+esc(i.rid)+'">放到白板</button>')+(i.sent?'<small>等手機同步</small>':'<button data-fin="'+esc(i.rid)+'">完成</button>')+'</div>').join('') }
+    sc.innerHTML=h;
+    if($('#rNow'))$('#rNow').onclick=()=>{ location.href='shortcuts://run-shortcut?name='+encodeURIComponent('無邊際同步') };
+    $('#rLoad').onclick=go; $('#rSet').onclick=remSetup;
+    sc.querySelectorAll('[data-put]').forEach(b=>b.onclick=()=>{ const i=REM.items.find(x=>x.rid===b.dataset.put); snapshot(); const p=sel&&N()[sel]&&shownAsNode(N()[sel])?sel:null; const c=s2w(innerWidth/2,innerHeight/2);
+      const n=addNode(p,i.title,p?null:{x:Math.round(c.x-60),y:Math.round(c.y-20)}); if(i.notes)n.body=i.notes; n.rem={id:uid(),rid:i.rid,list:i.list,due:i.due}; i.put=1; render(); save(); draw(); toast('已放到白板，兩邊會互相更新') });
+    sc.querySelectorAll('[data-fin]').forEach(b=>b.onclick=async()=>{ const i=REM.items.find(x=>x.rid===b.dataset.fin); b.disabled=true; try{ await call('remCmd',{op:'完成',rid:i.rid,title:i.title}); i.sent=1; draw() }catch(e){ b.disabled=false; toast('沒有送出：'+e.message) } }) };
+  const go=async()=>{ draw('讀取中…'); try{ await loadRem(); if($('#rLoad'))draw() }catch(e){ if($('#rLoad'))draw(/setupReminders/.test(e.message)?'還沒設定，請按「設定」看步驟':'讀不到：'+esc(e.message)) } };
+  go() };
+async function remSetup(){ let key=null, js=null; sc.innerHTML='<div class="rnote">準備中…</div>'; try{ key=await call('remKey') }catch(e){} try{ const r=await fetch('reminders-sync.js'); if(r.ok)js=await r.text() }catch(e){}
+  sc.innerHTML='<div style="font-size:22px;font-weight:700">在 iPhone 上設定</div><div class="rnote">1. 安裝 Scriptable，新增一個腳本，名稱取「無邊際同步」。<br>2. 複製程式，貼進去。<br>3. 複製同步碼，執行腳本時貼上。同步碼只能用來同步提醒，不要傳給別人。</div><div class="rbar"><button class="p" id="rJs"'+(js?'':' disabled')+'>複製程式</button><button class="p" id="rKey"'+(key?'':' disabled')+'>複製同步碼</button></div>'+(key?'':'<div class="rnote">還拿不到同步碼：請先在 Apps Script 執行一次 setupReminders。</div>');
+  const cp=(b,t)=>{ if(b)b.onclick=()=>navigator.clipboard.writeText(t).then(()=>toast('已複製'),()=>toast('無法複製')) }; cp($('#rJs'),js); cp($('#rKey'),key) }
 
 /* ============ archive list ============ */
 $('#bArch').onclick=()=>{ sheetFor=null; const draw=q=>{ const all=Object.values(N()).filter(n=>n.archived&&(!q||(n.text+(n.body||'')).includes(q))).sort((a,b)=>b.archived.at-a.archived.at);
