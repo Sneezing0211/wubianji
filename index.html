@@ -355,8 +355,8 @@ function resolveOverlaps(){
   let moved=false;
   for(let it=0;it<300;it++){ const bs=boxes().sort((a,b)=>a.y-b.y||a.x-b.x); let hit=null;
     outer: for(let i=0;i<bs.length;i++)for(let j=i+1;j<bs.length;j++){ const a=bs[i],b=bs[j]; if(b.y>=a.y+a.h+12)break; if(a.own===b.own)continue;
-      if(b.x>=a.x+a.w+8||a.x>=b.x+b.w+8)continue; if(descendants(b.own).includes(a.own))continue; hit=[b.own,Math.ceil(a.y+a.h+12-b.y)]; break outer }
-    if(!hit)break; for(const id of [hit[0],...descendants(hit[0])]){ const n=N()[id]; if(n){ n.y+=hit[1]; touch(n) } } moved=true }
+      if(b.x>=a.x+a.w+8||a.x>=b.x+b.w+8)continue; hit=[b.own,Math.ceil(a.y+a.h+12-b.y),descendants(b.own).includes(a.own)]; break outer }
+    if(!hit)break; for(const id of hit[2]?[hit[0]]:[hit[0],...descendants(hit[0])]){ const n=N()[id]; if(n){ n.y+=hit[1]; touch(n) } } moved=true }
   if(moved){ for(const [id,e] of els){ e.style.top=N()[id].y+'px' } mxs.forEach(m=>{ const p=mxPos(N()[m.dataset.m]); m.style.left=p.x+'px'; m.style.top=p.y+'px' }); save() }
 }
 function drawLines(){
