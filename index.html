@@ -43,6 +43,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .n .b{margin-top:4px;color:var(--ink2);font-size:13px;white-space:pre-wrap;word-break:break-word}
 .n .l{margin-top:6px;padding-top:4px;border-top:1px solid var(--hair);color:var(--ink2);font-size:12.5px;white-space:pre-wrap;word-break:break-word}
 .n .l div{margin-top:3px}
+.n .l .more{font-size:11px;opacity:.7}
 .n .l em{font-style:normal;color:var(--cc,var(--accent));font-weight:600;margin-right:6px}
 .n .k{position:absolute;right:-9px;top:50%;margin-top:-9px;width:18px;height:18px;border-radius:9px;background:var(--card);box-shadow:var(--shadow);font-size:10px;font-weight:700;color:var(--ink2);display:grid;place-items:center;cursor:pointer}
 .n.tinted{background:color-mix(in srgb,var(--cc) 18%,var(--card));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--cc) 60%,transparent),var(--shadow)}
@@ -65,7 +66,14 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .task.sel{background:color-mix(in srgb,var(--accent) 14%,transparent)}
 .task .ck{flex:none;width:18px;height:18px;margin-top:1px;border-radius:9px;border:1.6px solid var(--line)}
 .task .ck:hover{border-color:var(--qc);background:color-mix(in srgb,var(--qc) 18%,transparent)}
-.task .tt{flex:1;word-break:break-word}
+.task .tt{flex:1;min-width:0;word-break:break-word}
+.task .tx{display:block;outline:none;border-radius:4px;cursor:text}
+.task .tx[contenteditable]{background:var(--card);box-shadow:0 0 0 2px var(--accent);padding:0 3px;margin:0 -3px;user-select:text;-webkit-user-select:text}
+.task .inf{flex:none;width:24px;height:24px;margin:-2px -2px 0 0;border-radius:12px;display:grid;place-items:center;color:var(--ink2);opacity:0;transition:opacity .15s}
+.task .inf svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.task .inf:hover{background:var(--hair);color:var(--accent)}
+.task:hover .inf,.task.sel .inf{opacity:1}
+@media (hover:none){.task .inf{opacity:.75}}
 .task .tl{display:block;font-size:12px;color:var(--ink2);margin-top:3px;white-space:pre-wrap;word-break:break-word}
 .task .tl em{font-style:normal;font-weight:600;margin-right:5px}
 .addrow{display:flex;gap:8px;align-items:center;padding:3px 6px}
@@ -84,9 +92,24 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #tr{right:12px;top:calc(12px + env(safe-area-inset-top))}
 #zoom{left:12px;bottom:calc(14px + env(safe-area-inset-bottom))}
 #zoom .pct{font-size:12px;color:var(--ink2);min-width:46px;justify-content:center;font-variant-numeric:tabular-nums}
-#dot{width:8px;height:8px;border-radius:4px;background:#30d158;margin:0 6px;transition:background .2s}
+#dot{width:8px;height:8px;border-radius:4px;background:#30d158;margin:0 0 0 2px;transition:background .2s;flex:none}
+#bSave{font-size:13px;color:var(--ink2);gap:6px;padding:0 10px}
+#bSave.dirty{color:var(--ink);font-weight:600}
+#bUndo:disabled,#bRedo:disabled{opacity:.3;pointer-events:none}
+@media (max-width:480px){#sTxt{display:none}#tr{gap:0}#tr button{min-width:30px;padding:0 5px}#top .name{max-width:36vw}}
 #dot.saving{background:#ffd60a}#dot.err{background:#ff453a}
 
+#fb{right:12px;bottom:calc(14px + env(safe-area-inset-bottom));height:44px;padding:0 14px 0 11px;gap:6px;font-size:13px;color:var(--ink2);border:0;cursor:pointer}
+#fb:hover{color:var(--ink)}
+@media (max-width:480px){#fb span{display:none}#fb{padding:0 11px}}
+.fbctx{font-size:12px;color:var(--ink2);margin-top:8px;line-height:1.5}
+#fbT{width:100%;min-height:120px;border:0;background:var(--bg);border-radius:12px;padding:12px;outline:none;resize:vertical;margin-top:12px;line-height:1.5}
+.fbi{padding:12px 0;border-bottom:1px solid var(--hair);font-size:14px}
+.fbi .m{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--ink2);margin-bottom:4px}
+.fbi .m b{font-weight:600;padding:1px 7px;border-radius:8px;background:color-mix(in srgb,var(--c2) 22%,transparent);color:var(--ink)}
+.fbi .m b.ok{background:color-mix(in srgb,var(--c3) 22%,transparent)}
+.fbi .m button{margin-left:auto;color:var(--ink2);font-size:12px}
+.fbi div{white-space:pre-wrap;word-break:break-word}
 #act{position:fixed;z-index:25;display:none;transform:translate(-50%,-100%)}
 #act.on{display:flex}
 #act button{padding:0 10px;font-size:13px;font-weight:500}
@@ -183,13 +206,15 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 
 <div id="top" class="bar"><button id="bBoard"><span class="name" id="bname">無邊際</span><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M6 9l6 6 6-6"/></svg></button></div>
 <div id="tr" class="bar">
-  <span id="dot" title="已同步"></span>
+  <button id="bUndo" title="復原上一步 (⌘Z)" aria-label="復原"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button>
+  <button id="bRedo" title="重做 (⇧⌘Z)" aria-label="重做"><svg class="i" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg></button>
+  <button id="bSave" title="立即存檔" aria-label="存檔"><span id="dot"></span><span id="sTxt">已存檔</span></button>
   <button id="bRem" title="提醒事項"><svg class="i" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg></button>
   <button id="bArch" title="已完成"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M5 7l1 12a2 2 0 002 2h8a2 2 0 002-2l1-12M9 11l2 2 4-4"/></svg></button>
-  <button id="bFit" title="看全部 (⇧1)"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/></svg></button>
 </div>
-<div id="zoom" class="bar"><button id="zOut" title="縮小">−</button><button class="pct" id="zPct" title="回到 100%">100%</button><button id="zIn" title="放大">+</button></div>
+<div id="zoom" class="bar"><button id="zOut" title="縮小">−</button><button class="pct" id="zPct" title="回到 100%">100%</button><button id="zIn" title="放大">+</button><button id="bFit" title="看全部 (⇧1)"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/></svg></button></div>
 
+<button id="fb" class="bar" title="回報問題或想要的功能"><svg class="i" viewBox="0 0 24 24"><path d="M5 18l-1.5 3.5L8 20h9a4 4 0 004-4V8a4 4 0 00-4-4H7a4 4 0 00-4 4v8a4 4 0 002 3.5"/><path d="M12 8v4M12 15.5v.5"/></svg><span>回報</span></button>
 <div id="act" class="bar">
   <button data-a="child">＋ 子主題</button>
   <button data-a="open">詳細</button>
@@ -334,7 +359,7 @@ function render(){
     const last=n.log&&n.log.length?n.log[n.log.length-1]:null;
     const hid=kids(n.id).filter(k=>!k.archived&&!isQuad(k)).length;
     e.innerHTML='<div class="t">'+(esc(n.text)||'<span style="color:var(--ink2);font-weight:400">未命名</span>')+'</div>'+
-      (n.body?'<div class="b">'+esc(n.body)+'</div>':'')+(n.log&&n.log.length?'<div class="l">'+n.log.map(l=>'<div><em>'+md(l.t)+'</em>'+esc(l.text)+'</div>').join('')+'</div>':'')+remTag(n)+
+      (n.body?'<div class="b">'+esc(n.body)+'</div>':'')+(n.log&&n.log.length?'<div class="l"><div><em>'+md(n.log[n.log.length-1].t)+'</em>'+esc(n.log[n.log.length-1].text)+'</div>'+(n.log.length>1?'<div class="more">還有 '+(n.log.length-1)+' 筆較早的進度在「詳細」裡</div>':'')+'</div>':'')+remTag(n)+
       (n.collapsed&&hid?'<div class="k" data-k="1">'+hid+'</div>':'');
     nodesEl.appendChild(e); els.set(n.id,e);
   }
@@ -343,7 +368,7 @@ function render(){
   drawLines();
   $('#empty').classList.toggle('on',!list.length);
   $('#bname').textContent=B.name;
-  placeAct();
+  placeAct(); updUndo();
 }
 function renderMatrix(m){
   const qs=quadsOf(m); if(qs.length<4)return;
@@ -352,7 +377,7 @@ function renderMatrix(m){
   let h='<div class="h" data-mh="1"><span>← 緊急</span><span>不緊急 →</span></div>';
   qs.forEach((q,i)=>{ const Q=QUADS[i]; const ts=live(q.id);
     h+='<div class="q" data-q="'+q.id+'" style="--qc:'+Q[2]+'"><div class="qh"><b>'+esc(q.text||Q[0])+'</b><span>'+Q[1]+'</span><i>'+ts.length+'</i></div>'+
-      ts.map(t=>'<div class="task'+(t.color?' tinted':'')+(sel===t.id?' sel':'')+'" data-t="'+t.id+'"'+(t.color?' style="--tc:var(--'+t.color+')"':'')+'><span class="ck" data-ck="'+t.id+'" title="完成"></span><span class="tt">'+esc(t.text||'未命名')+(t.body?'<span class="tl">'+esc(t.body)+'</span>':'')+(t.log||[]).map(l=>'<span class="tl"><em>'+md(l.t)+'</em>'+esc(l.text)+'</span>').join('')+remTag(t)+'</span></div>').join('')+
+      ts.map(t=>'<div class="task'+(t.color?' tinted':'')+(sel===t.id?' sel':'')+'" data-t="'+t.id+'"'+(t.color?' style="--tc:var(--'+t.color+')"':'')+'><span class="ck" data-ck="'+t.id+'" title="完成"></span><span class="tt"><span class="tx">'+esc(t.text||'未命名')+'</span>'+(t.body?'<span class="tl">'+esc(t.body)+'</span>':'')+(t.log&&t.log.length?'<span class="tl"><em>'+md(t.log[t.log.length-1].t)+'</em>'+esc(t.log[t.log.length-1].text)+'</span>':'')+remTag(t)+'</span><button class="inf" data-inf="1" title="詳細" aria-label="詳細"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div>').join('')+
       '<label class="addrow"><span class="ck"></span><input class="add" data-add="'+q.id+'" placeholder="新增事項" enterkeyhint="done"></label></div>' });
   box.innerHTML=h; nodesEl.appendChild(box);
 }
@@ -406,7 +431,7 @@ function commitEdit(){ if(!editing)return; const id=editing; editing=null; const
 /* ============ pointer: pan / drag / pinch ============ */
 const pts=new Map(); let drag=null, lpT=0;
 vp.addEventListener('pointerdown',e=>{
-  if(e.button===2)return; if(e.target.closest('.addrow,input,textarea'))return; vp.setPointerCapture(e.pointerId); pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); closeMenu();
+  if(e.button===2)return; if(e.target.closest('.addrow,input,textarea,.tx[contenteditable]'))return; vp.setPointerCapture(e.pointerId); pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); closeMenu();
   clearTimeout(lpT); if(e.pointerType!=='mouse'&&pts.size===1){ const x=e.clientX,y=e.clientY,tg=e.target; lpT=setTimeout(()=>{ if(drag&&(drag.moved||drag.type==='pinch'))return; drag=null; showCtx(x,y,tg,true) },520) }
   if(pts.size===2){ clearTimeout(lpT); const [a,b]=[...pts.values()]; drag={type:'pinch',d0:Math.hypot(a.x-b.x,a.y-b.y),z0:view.z,v0:{...view},m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2}}; return }
   closePop();
@@ -416,7 +441,7 @@ vp.addEventListener('pointerdown',e=>{
   const ck=t.closest('[data-ck]'); if(ck){ archive(ck.dataset.ck); drag=null; return }
   if(t.closest('[data-add]'))return;
   const k=t.closest('[data-k]'); if(k){ const n=N()[k.closest('.n').dataset.id]; n.collapsed=false; touch(n); render(); save(); return }
-  const task=t.closest('[data-t]'); if(task){ drag={type:'task',id:task.dataset.t,sx:e.clientX,sy:e.clientY,moved:false}; return }
+  const task=t.closest('[data-t]'); if(task){ drag={type:'task',id:task.dataset.t,sx:e.clientX,sy:e.clientY,moved:false,zone:t.closest('.tx')?'title':t.closest('[data-inf]')?'info':'row'}; return }
   const mh=t.closest('[data-mh]'); if(mh){ const m=N()[mh.closest('.mx').dataset.m]; drag={type:'mx',m,sx:e.clientX,sy:e.clientY,dx0:m.mdx??70,dy0:m.mdy??-40,moved:false}; return }
   if(t.closest('.mx'))return;
   const ne=t.closest('.n'); if(ne){ const id=ne.dataset.id, n=N()[id];
@@ -449,7 +474,7 @@ function endPtr(e){
   const d=drag; drag=null; $('.ghost')?.remove(); if(d.target)d.target.classList.remove('drop','over');
   if(d.type==='pan'){ if(!d.moved){ select(null); closeSheet() } return }
   if(d.type==='mx'){ if(d.moved){ touch(d.m); save() } return }
-  if(d.type==='task'){ if(!d.moved){ select(d.id); openSheet(d.id); return }
+  if(d.type==='task'){ if(!d.moved){ select(d.id); if(d.zone==='title')startTaskEdit(d.id); else openSheet(d.id); return }
     const t=N()[d.id], tg=d.target; if(tg){ const pid=tg.dataset.q||tg.dataset.id; if(pid&&pid!==t.parent&&pid!==t.id){ moveTo(t,pid,e); return } } render(); return }
   if(d.type==='node'){ const n=N()[d.id];
     if(!d.moved){ const now=Date.now(); if(sel===d.id&&now-(d.last||0)<0&&false){} select(d.id); return }
@@ -482,7 +507,7 @@ nodesEl.addEventListener('keydown',e=>{ const t=e.target.closest('.n.editing'); 
 function newChild(id){ snapshot(); const n=addNode(id,''); render(); select(n.id); startEdit(n.id,true); save() }
 function newSibling(id){ const n=N()[id]; if(!n.parent)return newChild(id); snapshot(); const p=n.parent; const s=addNode(p,''); s.x=n.x; s.y=n.y+(elOf(n.id)?.offsetHeight||44)+14; render(); select(s.id); startEdit(s.id,true); save() }
 document.addEventListener('keydown',e=>{
-  if(editing)return; const tag=document.activeElement&&document.activeElement.tagName; if(tag==='INPUT'||tag==='TEXTAREA')return; if(e.isComposing)return;
+  if(editing||editingTask)return; const tag=document.activeElement&&document.activeElement.tagName; if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||(document.activeElement&&document.activeElement.isContentEditable))return; if(e.isComposing)return;
   const mod=e.metaKey||e.ctrlKey;
   if(mod&&e.key.toLowerCase()==='z'){ e.preventDefault(); e.shiftKey?doRedo():doUndo(); return }
   if(mod&&e.key.toLowerCase()==='c'&&sel){ e.preventDefault(); copyNode(sel); return }
@@ -493,11 +518,21 @@ document.addEventListener('keydown',e=>{
   if(mod&&e.shiftKey&&e.key==='Enter'){ e.preventDefault(); archive(sel); return }
   if(e.key==='Tab'){ e.preventDefault(); if(shownAsNode(n))newChild(sel); return }
   if(e.key==='Enter'){ e.preventDefault(); if(shownAsNode(n))newSibling(sel); else openSheet(sel); return }
-  if(e.key===' '||e.key==='F2'){ e.preventDefault(); if(shownAsNode(n))startEdit(sel); return }
+  if(e.key===' '||e.key==='F2'){ e.preventDefault(); if(shownAsNode(n))startEdit(sel); else if(quadOfTask(n))startTaskEdit(sel); return }
   if(e.key==='Backspace'||e.key==='Delete'){ e.preventDefault(); snapshot(); const t=n.text; delNode(sel); sel=null; closeSheet(); render(); save(); toast('已刪除「'+short(t)+'」','復原',doUndo); return }
   if(e.key==='Escape'){ select(null); closeSheet(); return }
   if(e.key==='/'){ n.collapsed=!n.collapsed; touch(n); render(); save(); return }
 });
+
+/* ============ inline edit of a quadrant task title ============ */
+let editingTask=null;
+function startTaskEdit(id){ const el=document.querySelector('[data-t="'+id+'"] .tx'); const n=N()[id]; if(!el||!n)return; closeSheet(); editingTask=id;
+  el.textContent=n.text||''; el.contentEditable='plaintext-only'; if(el.contentEditable!=='plaintext-only')el.contentEditable='true';
+  el.focus(); const r=document.createRange(); r.selectNodeContents(el); r.collapse(false); const s=getSelection(); s.removeAllRanges(); s.addRange(r);
+  let done=false; const fin=keep=>{ if(done)return; done=true; editingTask=null; const v=el.innerText.trim(); el.removeAttribute('contenteditable');
+    if(keep&&v&&v!==n.text){ snapshot(); n.text=v; touch(n); save() } render(); select(id) };
+  el.onkeydown=e=>{ e.stopPropagation(); if(e.isComposing||e.keyCode===229)return; if(e.key==='Enter'){ e.preventDefault(); fin(true) } else if(e.key==='Escape'){ e.preventDefault(); fin(false) } };
+  el.onblur=()=>fin(true) }
 
 /* ============ right-click / long-press menu ============ */
 const menu=$('#menu'); let clip=null, menuAt=0;
@@ -518,7 +553,7 @@ function showCtx(x,y,target,touchy){
   const task=target.closest&&target.closest('[data-t]'), ne=target.closest&&target.closest('.n'), q=target.closest&&target.closest('.q');
   const colors=id=>({colors:id});
   if(task){ const id=task.dataset.t, n=N()[id]; select(id); const myq=N()[n.parent];
-    items.push({l:'詳細（內文、每日進度）',k:'Enter',f:()=>openSheet(id)},{l:'寫今天的進度…',f:()=>openLog(id)},{sep:1},colors(id),{sep:1});
+    items.push({l:'編輯文字',k:'Space',f:()=>startTaskEdit(id)},{l:'詳細（內文、每日進度）',k:'Enter',f:()=>openSheet(id)},{l:'寫今天的進度…',f:()=>openLog(id)},{sep:1},colors(id),{sep:1});
     quadsOf(N()[myq.parent]).forEach(qq=>{ if(qq.id!==myq.id)items.push({l:'移到「'+QUADS[qq.mxq-1][0]+'」',f:()=>moveToQuad(id,qq.id)}) });
     items.push({sep:1},{l:'複製',k:'⌘C',f:()=>copyNode(id)},{l:'✓ 完成並收起來',k:'⌘⇧↵',f:()=>archive(id)},{l:'刪除',k:'⌫',danger:1,f:()=>delWithUndo(id)});
   } else if(ne){ const id=ne.dataset.id, n=N()[id]; select(id); const hasKids=kids(id).some(k=>!k.archived&&!isQuad(k));
@@ -589,20 +624,29 @@ let REM=lsGet('wbj.rem')||null;   // {lists,items,syncedAt}（上次讀到的）
 const REM_AL=[[1440,'前一天'],[120,'前 2 小時'],[0,'當下']];
 const remOn=n=>!!(n.rem&&n.rem.id);
 function remTag(n){ if(!remOn(n))return ''; return '<span class="r">⏰ '+(n.rem.due?esc(n.rem.due.slice(5).replace('-','/')):'提醒事項')+'</span>' }
-async function loadRem(){ const r=await call('remList'); REM=r; lsSet('wbj.rem',r); return r }
-function drawRem(n){ const box=$('#sRem'); if(!box)return; const on=remOn(n), r=n.rem||{}, d=(r.due||'').slice(0,10), t=(r.due||'').slice(11), al=r.alerts||REM_AL.map(a=>a[0]);
-  const lists=[...new Set([...(REM&&REM.lists||[]),...(r.list?[r.list]:[])])];
+async function loadRem(){ const r=await call('remList'); REM=r; lsSet('wbj.rem',r); remLoadedAt=Date.now(); return r }
+let remLoadedAt=0;
+const remLists=()=>(REM&&REM.lists||[]).map(l=>typeof l==='string'?l:(l&&l.title)||'').filter(Boolean);
+const p2=v=>String(v).padStart(2,'0');
+function remDefaultDue(){ const d=new Date(Date.now()+36e5); return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes()) }
+function drawRem(n){ const box=$('#sRem'); if(!box)return; const on=remOn(n);
+  if(on&&!n.rem.due&&!n.rem.nodue){ n.rem.due=remDefaultDue(); touch(n); render(); save() }
+  const r=n.rem||{}, d=(r.due||'').slice(0,10), t=(r.due||'').slice(11), al=r.alerts||REM_AL.map(a=>a[0]);
+  if(on&&Date.now()-remLoadedAt>20000){ remLoadedAt=Date.now(); loadRem().then(()=>{ if(sheetFor===n.id&&$('#sRem'))drawRem(n) }).catch(()=>{}) }
+  const lists=[...new Set([...remLists(),...(r.list?[r.list]:[])])];
   box.innerHTML='<div class="rows"><button id="rOn">放進提醒事項<span class="sw'+(on?' on':'')+'"></span></button></div>'+(on?
     '<div class="rf"><label>清單</label><select id="rList"><option value="">預設清單</option>'+lists.map(l=>'<option'+(l===r.list?' selected':'')+' value="'+esc(l)+'">'+esc(l)+'</option>').join('')+'</select>'+
-    '<label>日期</label><input type="date" id="rD" value="'+esc(d)+'"><label>時間</label><input type="time" id="rT" value="'+esc(t)+'"'+(d?'':' disabled')+'>'+
+    '<label>日期</label><input type="date" id="rD" value="'+esc(d)+'"><label>時間</label><input type="time" id="rT" value="'+esc(t)+'">'+
     (t?'<label>通知</label><div class="c">'+REM_AL.map(a=>'<button data-al="'+a[0]+'" class="'+(al.includes(a[0])?'on':'')+'">'+a[1]+'</button>').join('')+'</div>':'')+'</div>'+
+    (remLists().length?'':'<div class="rnote">還沒讀到 iPhone 的清單（Drone168、私人…）。在 iPhone 執行一次「無邊際同步」後就會出現，步驟在右上角 🔔 →「設定」。</div>')+
     '<div class="rnote">iPhone 下次同步時建立。之後改標題、時間或打勾，兩邊會互相更新。</div>':'');
   const put=()=>{ touch(n); render(); if(sel)select(sel); $('#act').classList.remove('on'); save(); drawRem(n) };
-  $('#rOn').onclick=()=>{ snapshot(); if(on)delete n.rem; else n.rem={id:uid(),list:lsGet('wbj.remlist')||'',due:''}; put(); if(!on&&!REM)loadRem().then(()=>drawRem(n)).catch(()=>{}) };
+  $('#rOn').onclick=()=>{ snapshot(); if(on)delete n.rem; else n.rem={id:uid(),list:lsGet('wbj.remlist')||'',due:remDefaultDue()}; put(); if(!on&&!REM)loadRem().then(()=>drawRem(n)).catch(()=>{}) };
   if(!on)return;
   $('#rList').onchange=e=>{ snapshot(); n.rem.list=e.target.value; lsSet('wbj.remlist',n.rem.list); put() };
-  const due=()=>{ const D=$('#rD').value, T=$('#rT').value; snapshot(); n.rem.due=D?D+(T?' '+T:''):''; put() };
+  const due=()=>{ const D=$('#rD').value, T=$('#rT').value; snapshot(); n.rem.due=D?D+(T?' '+T:''):''; if(D)delete n.rem.nodue; else n.rem.nodue=1; put() };
   $('#rD').onchange=due; $('#rT').onchange=due;
+  ['#rD','#rT'].forEach(q=>{ const el=$(q); el.onclick=()=>{ try{ el.showPicker() }catch(e){} } });
   box.querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>{ snapshot(); const v=+b.dataset.al; n.rem.alerts=al.includes(v)?al.filter(x=>x!==v):[...al,v].sort((a,b)=>b-a); if(!n.rem.alerts.length)n.rem.alerts=['無']; else n.rem.alerts=n.rem.alerts.filter(x=>x!=='無'); put() }) }
 const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 $('#bRem').onclick=async()=>{ sheetFor=null; sheet.classList.add('on'); $('#act').classList.remove('on');
@@ -621,6 +665,19 @@ $('#bRem').onclick=async()=>{ sheetFor=null; sheet.classList.add('on'); $('#act'
 async function remSetup(){ let key=null, js=null; sc.innerHTML='<div class="rnote">準備中…</div>'; try{ key=await call('remKey') }catch(e){} try{ const r=await fetch('reminders-sync.js'); if(r.ok)js=await r.text() }catch(e){}
   sc.innerHTML='<div style="font-size:22px;font-weight:700">在 iPhone 上設定</div><div class="rnote">1. 安裝 Scriptable，新增一個腳本，名稱取「無邊際同步」。<br>2. 複製程式，貼進去。<br>3. 複製同步碼，執行腳本時貼上。同步碼只能用來同步提醒，不要傳給別人。</div><div class="rbar"><button class="p" id="rJs"'+(js?'':' disabled')+'>複製程式</button><button class="p" id="rKey"'+(key?'':' disabled')+'>複製同步碼</button></div>'+(key?'':'<div class="rnote">還拿不到同步碼：請先在 Apps Script 執行一次 setupReminders。</div>');
   const cp=(b,t)=>{ if(b)b.onclick=()=>navigator.clipboard.writeText(t).then(()=>toast('已複製'),()=>toast('無法複製')) }; cp($('#rJs'),js); cp($('#rKey'),key) }
+
+/* ============ 回報（bug / 想要的功能） ============ */
+function openFeedback(){ if(editing)commitEdit(); closeMenu(); sheetFor=null;
+  const sn=sel&&N()[sel]; const ctx={board:B.name,sel:sn?short(sn.text):'',device:matchMedia('(hover:none)').matches?'手機':'電腦'};
+  const list=()=>{ const fs=(S.feedback||[]).slice().reverse(); return fs.length?'<div class="sec">已回報（'+fs.length+'）</div>'+fs.map(f=>'<div class="fbi"><div class="m"><b class="'+(f.done?'ok':'')+'">'+(f.done?'已處理':'待處理')+'</b>'+md(f.t)+' · '+esc(f.ctx&&f.ctx.device||'')+'<button data-fd="'+f.id+'">刪除</button></div><div>'+esc(f.text)+'</div>'+(f.reply?'<div class="fbctx">Claude：'+esc(f.reply)+'</div>':'')+'</div>').join(''):'' };
+  const draw=()=>{ sc.innerHTML='<div style="font-size:22px;font-weight:700">回報給 Claude</div><div class="fbctx">哪裡怪怪的、想加什麼，寫下來就好。之後跟 Claude 說「處理無邊際的回報」，它會從這裡讀。</div>'+
+    '<textarea id="fbT" placeholder="例如：手機上拖曳卡片會跳回原位"></textarea><div class="fbctx">會一起附上：白板「'+esc(ctx.board)+'」'+(ctx.sel?'、選取的「'+esc(ctx.sel)+'」':'')+'、'+ctx.device+'</div>'+
+    '<button class="done" id="fbGo" style="background:var(--accent)">送出</button>'+list();
+    $('#fbGo').onclick=()=>{ const v=$('#fbT').value.trim(); if(!v){ $('#fbT').focus(); return } (S.feedback=S.feedback||[]).push({id:uid(),t:Date.now(),text:v,ctx}); metaDirty=true; save(); toast('已送出回報，謝謝'); draw() };
+    sc.querySelectorAll('[data-fd]').forEach(b=>b.onclick=()=>{ const id=b.dataset.fd; S.feedback=(S.feedback||[]).filter(f=>f.id!==id); fbGone.add(id); metaDirty=true; save(); draw() });
+    setTimeout(()=>$('#fbT')&&$('#fbT').focus(),250) };
+  draw(); sheet.classList.add('on'); $('#act').classList.remove('on') }
+$('#fb').onclick=openFeedback;
 
 /* ============ archive list ============ */
 $('#bArch').onclick=()=>{ sheetFor=null; const draw=q=>{ const all=Object.values(N()).filter(n=>n.archived&&(!q||(n.text+(n.body||'')).includes(q))).sort((a,b)=>b.archived.at-a.archived.at);
@@ -648,6 +705,9 @@ $('#zIn').onclick=()=>zoomAt(innerWidth/2,innerHeight/2,view.z*1.2);
 $('#zOut').onclick=()=>zoomAt(innerWidth/2,innerHeight/2,view.z/1.2);
 $('#zPct').onclick=()=>zoomAt(innerWidth/2,innerHeight/2,1);
 $('#bFit').onclick=fit;
+$('#bUndo').onclick=()=>{ if(editing)commitEdit(); doUndo(); toast('已復原上一步') };
+$('#bRedo').onclick=()=>{ doRedo(); toast('已重做') };
+$('#bSave').onclick=async()=>{ if(editing)commitEdit(); clearTimeout(saveT); setDot('saving','儲存中'); await flush(); if($('#dot').className!=='err')toast('已存到雲端') };
 $('#zoom').addEventListener('wheel',e=>{ e.preventDefault(); e.stopPropagation(); const d=e.deltaMode===1?e.deltaY*16:e.deltaY; zoomAt(innerWidth/2,innerHeight/2,view.z*Math.exp(d*0.003)) },{passive:false});
 
 /* ============ toast ============ */
@@ -657,15 +717,18 @@ function toast(msg,btn,fn){ $('#tMsg').textContent=msg; const b=$('#tBtn'); b.te
 
 /* ============ sync ============ */
 let saveT=0, saving=false, again=false;
-function setDot(c,t){ const d=$('#dot'); d.className=c||''; d.title=t }
+function setDot(c,t){ const d=$('#dot'); d.className=c||''; const b=$('#bSave'); b.title=t+'（點一下立即存檔）'; $('#sTxt').textContent=c==='saving'?'儲存中…':c==='err'?'存檔失敗':'已存檔'; b.classList.toggle('dirty',c==='saving'||c==='err') }
+function updUndo(){ $('#bUndo').disabled=!undo.length; $('#bRedo').disabled=!redo.length }
 function save(){ setDot('saving','儲存中'); lsSet('wbj.cache',S); clearTimeout(saveT); saveT=setTimeout(flush,700) }
+function payload(){ return {v:2,boards:S.boards,cur:S.cur,feedback:S.feedback||[]} }
+let fbGone=new Set();
 async function flush(){
   if(saving){ again=true; return } saving=true;
   const sentDirty=new Set(dirty), sentDel=new Set(deleted); dirty.clear(); deleted.clear(); metaDirty=false;
   try{
-    const out={v:2,boards:S.boards,cur:S.cur};
+    const out=payload();
     const r=await call('saveData',JSON.stringify(out),S.rev||null,false);
-    if(r&&r.conflict){ mergeRemote(JSON.parse(r.data),sentDirty,sentDel); const r2=await call('saveData',JSON.stringify({v:2,boards:S.boards,cur:S.cur}),S.rev||null,true); S.rev=r2.rev; toast('已合併另一台裝置的修改') }
+    if(r&&r.conflict){ mergeRemote(JSON.parse(r.data),sentDirty,sentDel); const r2=await call('saveData',JSON.stringify(payload()),S.rev||null,true); S.rev=r2.rev; toast('已合併另一台裝置的修改') }
     else S.rev=r.rev;
     lsSet('wbj.cache',S); setDot('','已同步');
   }catch(err){ sentDirty.forEach(i=>dirty.add(i)); sentDel.forEach(i=>deleted.add(i)); setDot('err','儲存失敗，稍後自動重試'); clearTimeout(saveT); saveT=setTimeout(flush,5000) }
@@ -678,8 +741,9 @@ function mergeRemote(R,mine,gone){
     for(const id of mine) if(lb.nodes[id]) rb.nodes[id]=lb.nodes[id];
     for(const k of gone){ const [bid,nid]=k.split('/'); if(bid===rb.id)delete rb.nodes[nid] } }
   for(const lb of S.boards) if(!(R.boards||[]).some(b=>b.id===lb.id))R.boards.push(lb);
+  { const fb=new Map((R.feedback||[]).map(f=>[f.id,f])); for(const f of S.feedback||[]) if(!fb.has(f.id))fb.set(f.id,f); for(const id of fbGone)fb.delete(id); R.feedback=[...fb.values()].sort((a,b)=>a.t-b.t); S.feedback=R.feedback }
   S.boards=R.boards; S.rev=R.rev; B=S.boards.find(b=>b.id===B.id)||S.boards[0]; knownIds=new Set(Object.keys(B.nodes)); render(); if(sel&&!N()[sel])sel=null }
-async function refresh(){ if(saving||dirty.size||deleted.size||editing)return; try{ const rev=await call('getRev'); if(rev&&rev!==S.rev){ const r=await call('loadData'); if(r.data){ const d=JSON.parse(r.data); S=d; B=S.boards.find(b=>b.id===(B&&B.id))||S.boards.find(b=>b.id===S.cur)||S.boards[0]; knownIds=new Set(Object.keys(B.nodes)); render(); if(sheetFor&&N()[sheetFor]&&!sheet.contains(document.activeElement))openSheet(sheetFor) } } }catch(e){} }
+async function refresh(){ if(saving||dirty.size||deleted.size||editing||editingTask)return; try{ const rev=await call('getRev'); if(rev&&rev!==S.rev){ const r=await call('loadData'); if(r.data){ const d=JSON.parse(r.data); S=d; B=S.boards.find(b=>b.id===(B&&B.id))||S.boards.find(b=>b.id===S.cur)||S.boards[0]; knownIds=new Set(Object.keys(B.nodes)); render(); if(sheetFor&&N()[sheetFor]&&!sheet.contains(document.activeElement))openSheet(sheetFor) } } }catch(e){} }
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible')refresh() });
 setInterval(refresh,60000);
 addEventListener('beforeunload',e=>{ if(dirty.size||deleted.size||saving){ flush(); e.preventDefault(); e.returnValue='' } });
