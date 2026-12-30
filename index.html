@@ -195,6 +195,8 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .rf{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;margin:8px 0 4px;font-size:14px}.rf label{color:var(--ink2)}
 .rf select,.rf input[type=date],.rf input[type=time]{font:inherit;font-size:16px;color:inherit;background:var(--bg);border:0;border-radius:9px;padding:7px 9px;min-width:0;max-width:100%}
 .rf .c{display:flex;gap:6px;flex-wrap:wrap}.rf .c button{font-size:13px;padding:5px 10px;border-radius:14px;background:var(--bg)}.rf .c button.on{background:var(--accent);color:#fff}
+.rst{margin:10px 0 4px;padding:10px 12px;border-radius:12px;font-size:14px;font-weight:600}.rst small{display:block;font-weight:400;font-size:12px;color:var(--ink2);margin-top:2px}.rst.wait{background:color-mix(in srgb,var(--c2) 16%,transparent)}.rst.ok{background:color-mix(in srgb,var(--c3) 16%,transparent)}
+.rgo{width:100%;margin-top:10px;height:44px;border-radius:12px;background:var(--accent);color:#fff;font-weight:700;font-size:15px}
 .rnote{font-size:12.5px;color:var(--ink2);line-height:1.5;margin:6px 0}.rl{margin:14px 0 2px;font-size:13px;font-weight:600;color:var(--ink2)}
 .ritem{display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.ritem>div{flex:1;min-width:0;overflow-wrap:anywhere}.ritem small{display:block;color:var(--ink2);font-size:12px}
 .ritem button,.rbar button{font-size:13px;padding:6px 10px;border-radius:10px;background:var(--bg);white-space:nowrap}.rbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.rbar .p{background:var(--accent);color:#fff}
@@ -629,25 +631,42 @@ let remLoadedAt=0;
 const remLists=()=>(REM&&REM.lists||[]).map(l=>typeof l==='string'?l:(l&&l.title)||'').filter(Boolean);
 const p2=v=>String(v).padStart(2,'0');
 function remDefaultDue(){ const d=new Date(Date.now()+36e5); return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes()) }
+let remDraft={};
 function drawRem(n){ const box=$('#sRem'); if(!box)return; const on=remOn(n);
   if(on&&!n.rem.due&&!n.rem.nodue){ n.rem.due=remDefaultDue(); touch(n); render(); save() }
-  const r=n.rem||{}, d=(r.due||'').slice(0,10), t=(r.due||'').slice(11), al=r.alerts||REM_AL.map(a=>a[0]);
-  if(on&&Date.now()-remLoadedAt>20000){ remLoadedAt=Date.now(); loadRem().then(()=>{ if(sheetFor===n.id&&$('#sRem'))drawRem(n) }).catch(()=>{}) }
+  const dr=remDraft[n.id]; const editing=on||!!dr; const r=on?n.rem:(dr||{});
+  const d=(r.due||'').slice(0,10), t=(r.due||'').slice(11), al=r.alerts||REM_AL.map(a=>a[0]);
+  if(editing&&Date.now()-remLoadedAt>20000){ remLoadedAt=Date.now(); loadRem().then(()=>{ if(sheetFor===n.id&&$('#sRem'))drawRem(n) }).catch(()=>{}) }
   const lists=[...new Set([...remLists(),...(r.list?[r.list]:[])])];
-  box.innerHTML='<div class="rows"><button id="rOn">放進提醒事項<span class="sw'+(on?' on':'')+'"></span></button></div>'+(on?
+  const ago=REM&&REM.syncedAt?md(REM.syncedAt)+' '+new Date(REM.syncedAt).toTimeString().slice(0,5):'';
+  const past=r.due&&new Date(r.due.replace(' ','T')+(r.due.length>10?'':'T23:59')).getTime()<Date.now();
+  let status='';
+  const t1=(n.text||'').split('\n')[0].trim(); const linked=on&&(n.rem.rid||(REM&&REM.items||[]).some(i=>i.linked&&(i.title||'').trim()===t1&&(!n.rem.list||i.list===n.rem.list)));
+  if(on){ status=linked
+      ? '<div class="rst ok">✓ 已在 iPhone 提醒事項'+(n.rem.list?'「'+esc(n.rem.list)+'」':'')+'，之後兩邊會互相更新</div>'
+      : '<div class="rst wait">⏳ 已加入，等 iPhone 同步後出現在提醒事項 App'+(ago?'<small>iPhone 上次同步：'+ago+'</small>':'')+'</div>'+
+        (iOS?'<button class="rgo" id="rSync">現在同步到 iPhone</button>':'<div class="rnote">在 iPhone 打開無邊際 → 右上角 🔔 →「現在同步」，或設定好捷徑自動化後打開提醒事項 App 就會同步。</div>') }
+  box.innerHTML='<div class="rows"><button id="rOn">放進提醒事項<span class="sw'+(editing?' on':'')+'"></span></button></div>'+(editing?
     '<div class="rf"><label>清單</label><select id="rList"><option value="">預設清單</option>'+lists.map(l=>'<option'+(l===r.list?' selected':'')+' value="'+esc(l)+'">'+esc(l)+'</option>').join('')+'</select>'+
     '<label>日期</label><input type="date" id="rD" value="'+esc(d)+'"><label>時間</label><input type="time" id="rT" value="'+esc(t)+'">'+
     (t?'<label>通知</label><div class="c">'+REM_AL.map(a=>'<button data-al="'+a[0]+'" class="'+(al.includes(a[0])?'on':'')+'">'+a[1]+'</button>').join('')+'</div>':'')+'</div>'+
+    (past?'<div class="rnote" style="color:var(--c1)">這個時間已經過了，iPhone 不會再通知。</div>':'')+
     (remLists().length?'':'<div class="rnote">還沒讀到 iPhone 的清單（Drone168、私人…）。在 iPhone 執行一次「無邊際同步」後就會出現，步驟在右上角 🔔 →「設定」。</div>')+
-    '<div class="rnote">iPhone 下次同步時建立。之後改標題、時間或打勾，兩邊會互相更新。</div>':'');
+    (on?status:'<button class="rgo" id="rAdd">＋ 加入提醒事項</button>'):'');
   const put=()=>{ touch(n); render(); if(sel)select(sel); $('#act').classList.remove('on'); save(); drawRem(n) };
-  $('#rOn').onclick=()=>{ snapshot(); if(on)delete n.rem; else n.rem={id:uid(),list:lsGet('wbj.remlist')||'',due:remDefaultDue()}; put(); if(!on&&!REM)loadRem().then(()=>drawRem(n)).catch(()=>{}) };
-  if(!on)return;
-  $('#rList').onchange=e=>{ snapshot(); n.rem.list=e.target.value; lsSet('wbj.remlist',n.rem.list); put() };
-  const due=()=>{ const D=$('#rD').value, T=$('#rT').value; snapshot(); n.rem.due=D?D+(T?' '+T:''):''; if(D)delete n.rem.nodue; else n.rem.nodue=1; put() };
+  const obj=()=>on?n.rem:remDraft[n.id];
+  const upd=f=>{ if(on){ snapshot(); f(n.rem); put() } else { f(remDraft[n.id]); drawRem(n) } };
+  $('#rOn').onclick=()=>{ if(on){ snapshot(); delete n.rem; put(); toast('已從提醒事項移除','復原',doUndo) } else if(dr){ delete remDraft[n.id]; drawRem(n) }
+    else { remDraft[n.id]={list:lsGet('wbj.remlist')||'',due:remDefaultDue()}; drawRem(n); if(!REM)loadRem().then(()=>drawRem(n)).catch(()=>{}) } };
+  if(!editing)return;
+  $('#rList').onchange=e=>{ const v=e.target.value; lsSet('wbj.remlist',v); upd(o=>o.list=v) };
+  const due=()=>{ const D=$('#rD').value, T=$('#rT').value; upd(o=>{ o.due=D?D+(T?' '+T:''):''; if(D)delete o.nodue; else o.nodue=1 }) };
   $('#rD').onchange=due; $('#rT').onchange=due;
   ['#rD','#rT'].forEach(q=>{ const el=$(q); el.onclick=()=>{ try{ el.showPicker() }catch(e){} } });
-  box.querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>{ snapshot(); const v=+b.dataset.al; n.rem.alerts=al.includes(v)?al.filter(x=>x!==v):[...al,v].sort((a,b)=>b-a); if(!n.rem.alerts.length)n.rem.alerts=['無']; else n.rem.alerts=n.rem.alerts.filter(x=>x!=='無'); put() }) }
+  box.querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>{ const v=+b.dataset.al; upd(o=>{ const cur=(o.alerts||REM_AL.map(a=>a[0])).filter(x=>x!=='無'); o.alerts=cur.includes(v)?cur.filter(x=>x!==v):[...cur,v].sort((a,b)=>b-a); if(!o.alerts.length)o.alerts=['無'] }) });
+  if($('#rAdd'))$('#rAdd').onclick=()=>{ const x=remDraft[n.id]; snapshot(); n.rem=Object.assign({id:uid()},x); delete remDraft[n.id]; put(); toast('已加入提醒事項，iPhone 同步後就會出現') };
+  if($('#rSync'))$('#rSync').onclick=async()=>{ if(dirty.size||saving){ clearTimeout(saveT); await flush() } location.href='shortcuts://run-shortcut?name='+encodeURIComponent('無邊際同步') };
+}
 const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 $('#bRem').onclick=async()=>{ sheetFor=null; sheet.classList.add('on'); $('#act').classList.remove('on');
   const draw=(state)=>{ const r=REM; const ago=r&&r.syncedAt?md(r.syncedAt)+' '+new Date(r.syncedAt).toTimeString().slice(0,5):'';
