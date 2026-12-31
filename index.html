@@ -8,21 +8,21 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="無邊際">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f4f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16171a" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{
-  --bg:#f5f5f7; --dot:#d8d8de; --card:#ffffff; --ink:#1d1d1f; --ink2:#86868b; --line:#c7c7cc; --hair:rgba(0,0,0,.08);
-  --accent:#0a84ff; --glass:rgba(255,255,255,.78); --shadow:0 1px 2px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.06);
-  --shadow2:0 10px 40px rgba(0,0,0,.14); --r:14px;
+  --bg:oklch(96.8% .004 265); --dot:oklch(87% .006 265); --card:oklch(99.3% .002 265); --raised:#fff; --ink:#1d1d1f; --ink2:#86868b; --line:#c7c7cc; --hair:rgba(0,0,0,.08);
+  --accent:#0a84ff; --glass:rgba(255,255,255,.78); --shadow:0 0 0 .5px rgba(0,0,0,.05),0 1px 2px -1px rgba(0,0,0,.07),0 3px 6px -3px rgba(0,0,0,.07),0 6px 12px -6px rgba(0,0,0,.07),0 12px 24px -12px rgba(0,0,0,.07);
+  --shadow2:0 0 0 .5px rgba(0,0,0,.06),0 1px 2px -1px rgba(0,0,0,.09),0 3px 6px -3px rgba(0,0,0,.09),0 6px 12px -6px rgba(0,0,0,.09),0 12px 24px -12px rgba(0,0,0,.09),0 24px 48px -24px rgba(0,0,0,.09),0 48px 96px -48px rgba(0,0,0,.09); --r:14px;
   --c0:#8e8e93; --c1:#ff453a; --c2:#ff9f0a; --c3:#30d158; --c4:#0a84ff; --c5:#bf5af2;
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#000; --dot:#2c2c2e; --card:#1c1c1e; --ink:#f5f5f7; --ink2:#98989d; --line:#48484a; --hair:rgba(255,255,255,.1);
-  --glass:rgba(28,28,30,.78); --shadow:0 1px 2px rgba(0,0,0,.5),0 4px 16px rgba(0,0,0,.4); --shadow2:0 10px 40px rgba(0,0,0,.6);
+  --bg:oklch(19.4% .006 265); --dot:oklch(28% .008 265); --card:oklch(23.5% .006 265); --raised:oklch(26.4% .007 265); --ink:#f5f5f7; --ink2:#98989d; --line:oklch(38% .008 265); --hair:rgba(255,255,255,.08);
+  --glass:oklch(23.5% .006 265 / .82); --shadow:inset 0 .5px 0 rgba(255,255,255,.06),0 0 0 .5px rgba(0,0,0,.5),0 1px 2px -1px rgba(0,0,0,.35),0 3px 6px -3px rgba(0,0,0,.35),0 6px 12px -6px rgba(0,0,0,.35),0 12px 24px -12px rgba(0,0,0,.35); --shadow2:inset 0 .5px 0 rgba(255,255,255,.07),0 0 0 .5px rgba(0,0,0,.6),0 1px 2px -1px rgba(0,0,0,.4),0 3px 6px -3px rgba(0,0,0,.4),0 6px 12px -6px rgba(0,0,0,.4),0 12px 24px -12px rgba(0,0,0,.4),0 24px 48px -24px rgba(0,0,0,.4),0 48px 96px -48px rgba(0,0,0,.4);
 }}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC","Noto Sans TC",sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
@@ -152,7 +152,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .list .it button{color:var(--accent);font-weight:600;font-size:14px}
 .search{width:100%;border:0;background:var(--bg);border-radius:12px;padding:10px 12px;outline:none;margin-top:6px}
 
-#menu{position:fixed;z-index:70;min-width:230px;max-width:calc(100vw - 16px);background:var(--card);border-radius:12px;box-shadow:var(--shadow2),0 0 0 1px var(--hair);padding:5px;display:none;font-size:14px;user-select:none;-webkit-user-select:none}
+#menu{position:fixed;z-index:70;min-width:230px;max-width:calc(100vw - 16px);background:var(--raised);border-radius:12px;box-shadow:var(--shadow2),0 0 0 1px var(--hair);padding:5px;display:none;font-size:14px;user-select:none;-webkit-user-select:none}
 #menu.on{display:block}
 #menu button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:18px;padding:7px 10px;border-radius:7px;text-align:left}
 #menu button:hover{background:var(--accent);color:#fff}
@@ -167,7 +167,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #menu .cl i[data-mc=""]{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}
 #menu .cl i.on{box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--accent)}
 #vp{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-#pop{position:fixed;z-index:35;left:12px;top:calc(60px + env(safe-area-inset-top));min-width:240px;background:var(--card);border-radius:16px;box-shadow:var(--shadow2);padding:6px;display:none}
+#pop{position:fixed;z-index:35;left:12px;top:calc(60px + env(safe-area-inset-top));min-width:240px;background:var(--raised);border-radius:16px;box-shadow:var(--shadow2);padding:6px;display:none}
 #pop.on{display:block}
 #pop button{display:flex;width:100%;padding:11px 12px;border-radius:10px;text-align:left;justify-content:space-between}
 #pop button:hover{background:var(--hair)}
@@ -200,6 +200,27 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .rnote{font-size:12.5px;color:var(--ink2);line-height:1.5;margin:6px 0}.rl{margin:14px 0 2px;font-size:13px;font-weight:600;color:var(--ink2)}
 .ritem{display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.ritem>div{flex:1;min-width:0;overflow-wrap:anywhere}.ritem small{display:block;color:var(--ink2);font-size:12px}
 .ritem button,.rbar button{font-size:13px;padding:6px 10px;border-radius:10px;background:var(--bg);white-space:nowrap}.rbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.rbar .p{background:var(--accent);color:#fff}
+
+/* —— 細節（參考「14 個 UI 細節，全靠 CSS」）—— */
+/* 同圓心：外層圓角＝內層圓角＋間距 */
+.mx{border-radius:24px;padding:10px;gap:8px}
+.q{border-radius:14px}
+.task{border-radius:8px}
+/* 開關：關掉了還接得到光 */
+.sw{box-shadow:inset 0 1px 2px rgba(0,0,0,.22)}
+.sw::after{background:linear-gradient(#fff,#f1f1f3);box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 1px 1px rgba(0,0,0,.12),0 3px 6px -1px rgba(0,0,0,.25)}
+/* 看起來小、按起來 44：擴大點擊範圍 */
+.task .ck,.task .inf,.x,.n .k,.log button{position:relative}
+.task .ck::after,.task .inf::after,.x::after,.n .k::after,.log button::after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px}
+.task .ck::after{width:34px;height:40px}
+/* 直線彎進圓角沒有接痕（支援的瀏覽器用連續曲率圓角） */
+@supports (corner-shape: squircle){
+  .n,.mx,.q,.bar,#sheet,#menu,#pop,.rows,.done,.rgo,.pill,.logadd textarea,.search,#fbT,.rst,#toast,.colors button{corner-shape:squircle}
+  .n{border-radius:20px}.mx{border-radius:34px}.q{border-radius:22px}.bar{border-radius:20px}.bar button{border-radius:13px}
+  #sheet{border-radius:32px}#menu{border-radius:18px}#menu button{border-radius:11px}#pop{border-radius:22px}#pop button{border-radius:14px}
+  @media (max-width:720px){#sheet{border-radius:32px 32px 0 0}}
+  .rows,.done,.rgo,.rst{border-radius:18px}.pill,.logadd textarea,.search,#fbT{border-radius:16px}#toast{border-radius:20px}
+}
 </style>
 </head>
 <body>
