@@ -13,6 +13,9 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@700&text=%E7%84%A1%E9%82%8A%E9%9A%9B&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{
   --bg:oklch(96.8% .004 265); --dot:oklch(87% .006 265); --card:oklch(99.3% .002 265); --raised:#fff; --ink:#1d1d1f; --ink2:#86868b; --line:#c7c7cc; --hair:rgba(0,0,0,.08);
@@ -182,14 +185,21 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #splash div{font-size:28px;font-weight:800;letter-spacing:.06em}
 #splash input{display:block;margin:18px auto 0;width:min(320px,80vw);border:0;border-radius:12px;padding:12px 14px;background:var(--card);box-shadow:var(--shadow);outline:none;font-size:15px;letter-spacing:0}
 #splash button{display:block;margin:10px auto 0;background:var(--accent);color:#fff;border-radius:12px;padding:10px 22px;font-size:15px;font-weight:600;letter-spacing:0}
-.web{position:absolute;left:50%;top:0;width:0;height:40vh;transform-origin:50% 0;animation:webSwing 1s both,webSway 1.6s 1s ease-in-out infinite alternate}
-.web .silk{position:absolute;left:-.75px;top:0;width:1.5px;height:100%;background:var(--ink);opacity:.55}
-.web .spd{position:absolute;left:-54px;bottom:-72px;width:108px;height:78px;fill:var(--ink)}
-#splash .ttl{margin-top:34vh;animation:ttlIn .5s .45s both}
-@keyframes webSwing{0%{height:0;transform:rotate(-34deg);animation-timing-function:cubic-bezier(.3,0,.6,1)}26%{height:40vh;transform:rotate(-34deg);animation-timing-function:ease-in-out}48%{height:40vh;transform:rotate(26deg);animation-timing-function:ease-in-out}68%{height:40vh;transform:rotate(-15deg);animation-timing-function:ease-in-out}86%{height:40vh;transform:rotate(7deg);animation-timing-function:ease-in-out}100%{height:40vh;transform:rotate(0)}}
-@keyframes webSway{from{transform:rotate(0)}to{transform:rotate(4deg)}}
-@keyframes ttlIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.web,#splash .ttl{animation:none}}
+.weave{position:absolute;left:50%;top:50%;width:min(340px,90vw);height:min(340px,90vw);transform:translate(-50%,-50%);stroke:var(--ink);stroke-width:1.1;stroke-opacity:.5;fill:var(--ink)}
+.weave .wsp{stroke:none}
+#splash .ttl{position:relative;font-family:"Noto Sans TC","PingFang TC",sans-serif;font-weight:700;font-size:min(30px,8vw);letter-spacing:.08em;animation:ttlIn .5s .25s both}
+@keyframes ttlIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#splash .ttl{animation:none}}
+/* 小蜘蛛 */
+#amb{position:fixed;inset:0;z-index:25;pointer-events:none;overflow:hidden}
+.sp{position:absolute;left:-15px;top:-11px;width:30px;height:22px;fill:var(--ink);opacity:.82;will-change:transform}
+.sp svg{display:block;width:100%;height:100%}
+.sp.run svg{animation:legs .22s linear infinite}
+@keyframes legs{0%,49%{transform:skewX(-8deg)}50%,100%{transform:skewX(8deg)}}
+.rope{position:absolute;top:-34px;width:0;height:0;transform-origin:50% 0;will-change:transform,height}
+.rope i{position:absolute;left:-.6px;top:0;width:1.2px;height:100%;background:var(--ink);opacity:.4}
+.rope .sp{top:auto;bottom:-20px}
+.cweb{position:absolute;width:130px;height:130px;transform-origin:0 0;fill:none;stroke:var(--ink);stroke-width:1;stroke-opacity:.42;stroke-linecap:round;overflow:visible}
 #splash small{display:block;text-align:center;color:var(--ink2);font-size:13px;font-weight:400;margin-top:8px;letter-spacing:0}
 #empty{position:fixed;inset:0;display:none;place-items:center;pointer-events:none;color:var(--ink2);text-align:center}
 #empty.on{display:grid}
@@ -252,6 +262,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
   <button data-a="done">✓ 完成</button>
 </div>
 
+<div id="amb" aria-hidden="true"></div>
 <div id="pop"></div>
 <div id="menu"></div>
 
@@ -261,12 +272,14 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 </aside>
 
 <div id="toast"><span id="tMsg"></span><button id="tBtn"></button></div>
-<div id="splash"><span class="web"><i class="silk"></i><svg class="spd" viewBox="0 0 18 13" shape-rendering="crispEdges"><path d="M2 0h1v1h-1zM15 0h1v1h-1zM3 1h1v1h-1zM14 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM7 2h4v1h-4zM13 2h1v1h-1zM17 2h1v1h-1zM1 3h1v1h-1zM5 3h7v1h-7zM13 3h1v1h-1zM16 3h1v1h-1zM2 4h1v1h-1zM5 4h8v1h-8zM15 4h1v1h-1zM3 5h2v1h-2zM6 5h6v1h-6zM13 5h2v1h-2zM0 6h1v1h-1zM5 6h8v1h-8zM17 6h1v1h-1zM1 7h4v1h-4zM6 7h6v1h-6zM13 7h4v1h-4zM5 8h8v1h-8zM3 9h2v1h-2zM6 9h1v1h-1zM8 9h2v1h-2zM11 9h1v1h-1zM13 9h2v1h-2zM2 10h1v1h-1zM6 10h6v1h-6zM15 10h1v1h-1zM1 11h1v1h-1zM7 11h4v1h-4zM16 11h1v1h-1zM0 12h1v1h-1zM7 12h1v1h-1zM10 12h1v1h-1zM17 12h1v1h-1z"/></svg></span><div class="ttl">無邊際</div></div>
+<div id="splash"><svg class="weave" id="weave" viewBox="0 0 340 340" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="170.0" y1="110.0" x2="170.0" y2="6.0" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"><animate attributeName="stroke-dashoffset" from="1" to="0" begin="0.00s" dur="0.26s" fill="freeze"/></line><line x1="212.4" y1="127.6" x2="286.0" y2="54.0" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"><animate attributeName="stroke-dashoffset" from="1" to="0" begin="0.04s" dur="0.26s" fill="freeze"/></line><line x1="230.0" y1="170.0" x2="334.0" y2="170.0" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"><animate attributeName="stroke-dashoffset" from="1" to="0" begin="0.08s" dur="0.26s" fill="freeze"/></line><line x1="212.4" y1="212.4" x2="286.0" y2="286.0" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"><animate attributeName="stroke-dashoffset" from="1" to="0" begin="0.12s" dur="0.26s" fill="freeze"/></line><line x1="170.0" y1="230.0" x2="170.0" y2="334.0" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"><animate attributeName="stroke-dashoffset" from="1" to="0" begin="0.16s" dur="0.26s" fill="freeze"/></line><line x1="127.6" y1="212.4" x2="54.0" y2="286.0" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"><animate attributeName="stroke-dashoffset" from="1" to="0" begin="0.20s" dur="0.26s" fill="freeze"/></line><line x1="110.0" y1="170.0" x2="6.0" y2="170.0" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"><animate attributeName="stroke-dashoffset" from="1" to="0" begin="0.24s" dur="0.26s" fill="freeze"/></line><line x1="127.6" y1="127.6" x2="54.0" y2="54.0" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"><animate attributeName="stroke-dashoffset" from="1" to="0" begin="0.28s" dur="0.26s" fill="freeze"/></line><path d="M170.0 98.0 L223.3 116.7 L248.7 170.0 L228.0 228.0 L170.0 255.3 L107.3 232.7 L78.0 170.0 L102.6 102.6 L170.0 71.3 L242.1 97.9 L275.3 170.0 L246.8 246.8 L170.0 282.0 L88.4 251.6 L51.3 170.0 L83.7 83.7 L170.0 44.7 L261.0 79.0 L302.0 170.0 L265.7 265.7 L170.0 308.7 L69.6 270.4 L24.7 170.0 L64.9 64.9 L170.0 18.0" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"><animate attributeName="stroke-dashoffset" from="1" to="0" begin="0.4s" dur="1s" fill="freeze"/></path></g><g class="wsp" visibility="hidden"><set attributeName="visibility" to="visible" begin="0.4s" fill="freeze"/><animateMotion begin="0.4s" dur="1s" fill="freeze" rotate="auto" path="M170.0 98.0 L223.3 116.7 L248.7 170.0 L228.0 228.0 L170.0 255.3 L107.3 232.7 L78.0 170.0 L102.6 102.6 L170.0 71.3 L242.1 97.9 L275.3 170.0 L246.8 246.8 L170.0 282.0 L88.4 251.6 L51.3 170.0 L83.7 83.7 L170.0 44.7 L261.0 79.0 L302.0 170.0 L265.7 265.7 L170.0 308.7 L69.6 270.4 L24.7 170.0 L64.9 64.9 L170.0 18.0"/><path shape-rendering="crispEdges" transform="rotate(-90) scale(1.9) translate(-9 -6.5)" d="M2 0h1v1h-1zM15 0h1v1h-1zM3 1h1v1h-1zM14 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM7 2h4v1h-4zM13 2h1v1h-1zM17 2h1v1h-1zM1 3h1v1h-1zM5 3h7v1h-7zM13 3h1v1h-1zM16 3h1v1h-1zM2 4h1v1h-1zM5 4h8v1h-8zM15 4h1v1h-1zM3 5h2v1h-2zM6 5h6v1h-6zM13 5h2v1h-2zM0 6h1v1h-1zM5 6h8v1h-8zM17 6h1v1h-1zM1 7h4v1h-4zM6 7h6v1h-6zM13 7h4v1h-4zM5 8h8v1h-8zM3 9h2v1h-2zM6 9h1v1h-1zM8 9h2v1h-2zM11 9h1v1h-1zM13 9h2v1h-2zM2 10h1v1h-1zM6 10h6v1h-6zM15 10h1v1h-1zM1 11h1v1h-1zM7 11h4v1h-4zM16 11h1v1h-1zM0 12h1v1h-1zM7 12h1v1h-1zM10 12h1v1h-1zM17 12h1v1h-1z"/></g></svg><div class="ttl">無邊際</div></div>
 
 <script>
 (function(){
 'use strict';
 const T0=performance.now();
+const REDUCE=matchMedia('(prefers-reduced-motion:reduce)').matches;
+try{ if(REDUCE){ const w=document.getElementById('weave'); w.setCurrentTime(5); w.pauseAnimations() } }catch(e){}
 /* ============ backend bridge (Apps Script / local fallback) ============ */
 const GAS = typeof google!=='undefined' && google.script && google.script.run;
 const API = 'https://script.google.com/macros/s/AKfycbzQ3B8yBqbgeTloAJ6m5pZL4nQwN7ZaXmNp6vPM6kePNo9Fu4XGJ3XnZk6opLsMtRPRWw/exec'; // GitHub 版：Apps Script「任何人」部署的 /exec 網址；Apps Script 內開啟時不用
@@ -796,6 +809,59 @@ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==
 setInterval(refresh,60000);
 addEventListener('beforeunload',e=>{ if(dirty.size||deleted.size||saving){ flush(); e.preventDefault(); e.returnValue='' } });
 
+
+/* ============ 小蜘蛛：每 30 秒出來逛 10 秒，五種走法，不擋操作 ============ */
+const SPD='<svg viewBox="0 0 18 13" shape-rendering="crispEdges"><path d="M2 0h1v1h-1zM15 0h1v1h-1zM3 1h1v1h-1zM14 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM7 2h4v1h-4zM13 2h1v1h-1zM17 2h1v1h-1zM1 3h1v1h-1zM5 3h7v1h-7zM13 3h1v1h-1zM16 3h1v1h-1zM2 4h1v1h-1zM5 4h8v1h-8zM15 4h1v1h-1zM3 5h2v1h-2zM6 5h6v1h-6zM13 5h2v1h-2zM0 6h1v1h-1zM5 6h8v1h-8zM17 6h1v1h-1zM1 7h4v1h-4zM6 7h6v1h-6zM13 7h4v1h-4zM5 8h8v1h-8zM3 9h2v1h-2zM6 9h1v1h-1zM8 9h2v1h-2zM11 9h1v1h-1zM13 9h2v1h-2zM2 10h1v1h-1zM6 10h6v1h-6zM15 10h1v1h-1zM1 11h1v1h-1zM7 11h4v1h-4zM16 11h1v1h-1zM0 12h1v1h-1zM7 12h1v1h-1zM10 12h1v1h-1zM17 12h1v1h-1z"/></svg>';
+const amb=$('#amb'); let ambBusy=false, ambLast=-1;
+const rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)], nap=ms=>new Promise(r=>setTimeout(r,ms));
+function spEl(run){ const e=document.createElement('div'); e.className='sp'+(run?' run':''); e.innerHTML=SPD; return e }
+const tf=(p,deg)=>'translate('+p.x+'px,'+p.y+'px) rotate('+deg+'deg)';
+const face=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI-90;
+const dist=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
+function mv(e,a,b,ms,ease,deg){ if(deg==null)deg=face(a,b); return e.animate([{transform:tf(a,deg)},{transform:tf(b,deg)}],{duration:ms,fill:'forwards',easing:ease||'ease-in-out'}).finished }
+function edgePt(side,W,H,m){ if(m==null)m=40; side=side||pick(['l','r','t','b']);
+  return side==='l'?{x:-m,y:rnd(.18,.82)*H,s:side}:side==='r'?{x:W+m,y:rnd(.18,.82)*H,s:side}:side==='t'?{x:rnd(.12,.88)*W,y:-m,s:side}:{x:rnd(.12,.88)*W,y:H+m,s:side} }
+const inPt=(W,H)=>({x:rnd(.15,.85)*W,y:rnd(.2,.8)*H});
+function rope(x){ const r=document.createElement('div'); r.className='rope'; r.style.left=x+'px'; r.innerHTML='<i></i>'; r.appendChild(spEl()); amb.appendChild(r); return r }
+const SPIDERS=[
+  /* 1 亂爬：從一邊進來，走走停停，從另一邊出去 */
+  async function(W,H){ const e=spEl(true); amb.appendChild(e); const a=edgePt(null,W,H), b=edgePt(pick(['l','r','t','b'].filter(x=>x!==a.s)),W,H);
+    const pts=[a,inPt(W,H),inPt(W,H),inPt(W,H),b]; let L=0; for(let i=0;i<4;i++)L+=dist(pts[i],pts[i+1]);
+    for(let i=0;i<4;i++){ e.classList.add('run'); await mv(e,pts[i],pts[i+1],7600*dist(pts[i],pts[i+1])/L); if(i<3){ e.classList.remove('run'); await nap(800) } } },
+  /* 2 垂降：從上緣吐絲下來，晃一晃，再爬回去 */
+  async function(W,H){ const r=rope(rnd(.12,.88)*W), D=rnd(.28,.6)*H+34, h=v=>({height:v+'px'});
+    const sway=r.animate([{transform:'rotate(-2.5deg)'},{transform:'rotate(2.5deg)'}],{duration:1700,direction:'alternate',iterations:Infinity,easing:'ease-in-out'});
+    await r.animate([h(0),h(D)],{duration:1600,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'}).finished; await nap(2200);
+    await r.animate([h(D),h(D-70),h(D+40)],{duration:2600,easing:'ease-in-out',fill:'forwards'}).finished; await nap(1800);
+    await r.animate([h(D+40),h(0)],{duration:1800,easing:'ease-in',fill:'forwards'}).finished; sway.cancel() },
+  /* 3 擺盪：掛在絲上像鐘擺盪過畫面，慢慢停下來再收回去 */
+  async function(W,H){ const r=rope(rnd(.3,.7)*W), L=rnd(.45,.68)*H+34, a=(Math.random()<.5?-1:1)*Math.min(58,Math.asin(Math.min(.95,(W*.5)/L))*180/Math.PI+8);
+    const k=(o,len,deg)=>({offset:o,height:len+'px',transform:'rotate('+deg+'deg)',easing:'ease-in-out'});
+    await r.animate([k(0,0,-a),k(.1,L,-a),k(.24,L,a*.85),k(.38,L,-a*.68),k(.51,L,a*.52),k(.63,L,-a*.36),k(.74,L,a*.2),k(.83,L,-a*.08),k(.88,L,0),k(1,0,0)],{duration:10000,fill:'forwards'}).finished },
+  /* 4 偷看：從邊邊探頭兩次，最後衝過畫面 */
+  async function(W,H){ const e=spEl(); amb.appendChild(e);
+    for(let i=0;i<2;i++){ const o=edgePt(null,W,H,30), n={x:o.s==='l'?16:o.s==='r'?W-16:o.x,y:o.s==='t'?14:o.s==='b'?H-14:o.y}, d=face(o,n);
+      await mv(e,o,n,600,'ease-out',d); await nap(1300); await mv(e,n,o,350,'ease-in',d); await nap(700) }
+    await nap(600); const s=edgePt(pick(['l','r']),W,H), t={x:s.s==='l'?W+40:-40,y:rnd(.2,.8)*H}, m={x:s.x+(t.x-s.x)*rnd(.35,.6),y:s.y+(t.y-s.y)*.5};
+    e.classList.add('run'); await mv(e,s,m,1100,'ease-out',face(s,t)); e.classList.remove('run'); await nap(800); e.classList.add('run'); await mv(e,m,t,1600,'ease-in',face(s,t)) },
+  /* 5 結網：跑到角落織一張小網，坐一下，收工離開 */
+  async function(W,H){ const sx=Math.random()<.5?1:-1, sy=Math.random()<.5?1:-1, cx=sx>0?0:W, cy=sy>0?0:H, P=(r,g)=>({x:cx+sx*r*Math.cos(g*Math.PI/180),y:cy+sy*r*Math.sin(g*Math.PI/180)});
+    const q=(r,g)=>(r*Math.cos(g*Math.PI/180)).toFixed(1)+' '+(r*Math.sin(g*Math.PI/180)).toFixed(1), A=[0,22.5,45,67.5,90];
+    let d=A.map(g=>'<path pathLength="1" d="M0 0L'+q(122,g)+'"/>').join('')+[42,78,112].map(r=>'<path pathLength="1" d="'+A.map((g,i)=>(i?'L':'M')+q(r,g)).join('')+'"/>').join('');
+    const w=document.createElementNS('http://www.w3.org/2000/svg','svg'); w.setAttribute('class','cweb'); w.setAttribute('viewBox','0 0 130 130'); w.innerHTML=d; w.style.left=cx+'px'; w.style.top=cy+'px'; w.style.transform='scale('+sx+','+sy+')'; amb.appendChild(w);
+    const ps=[...w.querySelectorAll('path')]; ps.forEach(p=>{ p.style.strokeDasharray='1'; p.style.strokeDashoffset='1' });
+    const e=spEl(true); amb.appendChild(e); const o={x:cx+sx*rnd(.25,.45)*W,y:cy-sy*40}, c0=P(112,0), mid=P(112,45), c1=P(112,90), seat=P(62,45);
+    await mv(e,o,c0,1500);
+    ps.forEach((p,i)=>p.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:520,delay:i*330,fill:'forwards',easing:'ease-out'}));
+    await mv(e,c0,mid,700); await mv(e,mid,c1,700); await mv(e,c1,P(78,45),600); await mv(e,P(78,45),P(42,10),500); await mv(e,P(42,10),seat,500);
+    e.classList.remove('run'); await nap(3000);
+    w.animate([{opacity:1},{opacity:0}],{duration:1000,fill:'forwards'}); e.classList.add('run'); await mv(e,seat,c1,700); await mv(e,c1,{x:cx-sx*40,y:cy+sy*rnd(.25,.45)*H},1800,'ease-in') }
+];
+async function spiderVisit(i){ if(ambBusy||REDUCE||document.hidden||$('#splash'))return false; ambBusy=true;
+  if(i==null){ do{ i=Math.floor(Math.random()*SPIDERS.length) }while(i===ambLast) } ambLast=i;
+  try{ await SPIDERS[i](innerWidth,innerHeight) }catch(e){} finally{ amb.innerHTML=''; ambBusy=false } return true }
+setInterval(()=>spiderVisit(),30000);
+
 /* ============ boot ============ */
 async function boot(){
   const cache=lsGet('wbj.cache'); let fromLeg=false;
@@ -812,12 +878,12 @@ async function boot(){
   knownIds=new Set(Object.keys(B.nodes));
   render();
   const v=lsGet('wbj.view.'+B.id); if(v&&isFinite(v.z)){ view=v; applyView() } else fit();
-  { const sp=$('#splash'); sp.style.pointerEvents='none'; const still=matchMedia('(prefers-reduced-motion:reduce)').matches||!sp.querySelector('.web'); const wait=still?0:Math.max(0,1000-(performance.now()-T0)); setTimeout(()=>{ sp.style.opacity=0; setTimeout(()=>sp.remove(),300) },wait) }
+  { const sp=$('#splash'); sp.style.pointerEvents='none'; const still=matchMedia('(prefers-reduced-motion:reduce)').matches||!sp.querySelector('.weave'); const wait=still?0:Math.max(0,1500-(performance.now()-T0)); setTimeout(()=>{ sp.style.opacity=0; setTimeout(()=>sp.remove(),300) },wait) }
   if(fromLeg){ for(const b of S.boards) for(const id in b.nodes) dirty.add(id); metaDirty=true; await flush(); toast('已從「'+fromLeg+'」匯入 '+S.boards.length+' 張白板') }
   else if(!S.rev){ save() }
 }
 addEventListener('resize',()=>{ placeAct() });
-window.__w={get S(){return S},get B(){return B},get sel(){return sel},render,fit,fromLegacy,flush};
+window.__w={spider:spiderVisit,get S(){return S},get B(){return B},get sel(){return sel},render,fit,fromLegacy,flush};
 boot();
 })();
 </script>
