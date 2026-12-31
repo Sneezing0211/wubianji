@@ -174,6 +174,10 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #pop.on{display:block}
 #pop button{display:flex;width:100%;padding:11px 12px;border-radius:10px;text-align:left;justify-content:space-between}
 #pop button:hover{background:var(--hair)}
+#pop .hint{font-size:12px;color:var(--ink2);padding:6px 12px 8px}
+#pop button[data-b]{transition:transform .15s,box-shadow .15s,background .15s}
+#pop button.lift{transform:translateY(-3px) scale(1.04);background:var(--raised);box-shadow:0 0 0 2px var(--accent),var(--shadow2);position:relative;z-index:1}
+.n.toboard,.ghost.toboard{opacity:.55;transform:scale(.92)}
 #pop hr{border:0;border-top:1px solid var(--hair);margin:4px 8px}
 
 #toast{position:fixed;z-index:60;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:rgba(30,30,32,.92);color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;opacity:0;transition:all .25s;display:flex;gap:14px;align-items:center;pointer-events:none}
@@ -190,6 +194,20 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #splash .ttl{position:relative;font-family:"Noto Sans TC","PingFang TC",sans-serif;font-weight:700;font-size:min(30px,8vw);letter-spacing:.08em;animation:ttlIn .5s .25s both}
 @keyframes ttlIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#splash .ttl{animation:none}}
+/* 碰到會浮起放大、左右鄰居讓位（右上角按鈕列、右鍵選單） */
+#tr button,#menu button,#menu .cl i{transition:transform .2s cubic-bezier(.3,1.5,.5,1),box-shadow .2s,background .12s;will-change:transform}
+#tr button:active{transform:translateY(-2px) scale(1.2)}
+#menu button:active{transform:scale(1.045)}
+@media (hover:hover){
+  #tr button:hover{transform:translateY(-3px) scale(1.24);background:var(--raised);box-shadow:var(--shadow);position:relative;z-index:1}
+  #tr button:hover + button,#tr button:has(+ button:hover){transform:translateY(-1px) scale(1.09)}
+  #menu button:hover{transform:scale(1.045);box-shadow:var(--shadow);position:relative;z-index:1}
+  #menu button:hover + button,#menu button:has(+ button:hover){transform:scale(1.018)}
+  #menu .cl i:hover{transform:translateY(-2px) scale(1.3)}
+  #menu .cl i:hover + i,#menu .cl i:has(+ i:hover){transform:scale(1.12)}
+}
+#tr button:disabled,#menu button:disabled{transform:none!important;box-shadow:none!important}
+@media (prefers-reduced-motion:reduce){#tr button,#menu button,#menu .cl i{transition:none}}
 /* 小蜘蛛 */
 #amb{position:fixed;inset:0;z-index:25;pointer-events:none;overflow:hidden}
 .sp{position:absolute;left:-15px;top:-11px;width:30px;height:22px;fill:var(--ink);opacity:.82;will-change:transform}
@@ -482,7 +500,7 @@ vp.addEventListener('pointerdown',e=>{
   if(e.button===2)return; if(e.target.closest('.addrow,input,textarea,.tx[contenteditable]'))return; vp.setPointerCapture(e.pointerId); pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); closeMenu();
   clearTimeout(lpT); if(e.pointerType!=='mouse'&&pts.size===1){ const x=e.clientX,y=e.clientY,tg=e.target; lpT=setTimeout(()=>{ if(drag&&(drag.moved||drag.type==='pinch'))return; drag=null; showCtx(x,y,tg,true) },520) }
   if(pts.size===2){ clearTimeout(lpT); const [a,b]=[...pts.values()]; drag={type:'pinch',d0:Math.hypot(a.x-b.x,a.y-b.y),z0:view.z,v0:{...view},m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2}}; return }
-  closePop();
+  if(!e.target.closest('.n,[data-t]'))closePop();
   const t=e.target;
   if(editing&&t.closest('.n.editing'))return;
   if(editing)commitEdit();
@@ -510,16 +528,39 @@ vp.addEventListener('pointermove',e=>{
   if(drag.type==='node'){ for(const g of drag.grp){ g.n.x=Math.round(g.x+dx/view.z); g.n.y=Math.round(g.y+dy/view.z); const el=elOf(g.n.id); if(el){el.style.left=g.n.x+'px';el.style.top=g.n.y+'px'} }
     document.querySelectorAll('.mx').forEach(b=>{ const m=N()[b.dataset.m]; const p=mxPos(m); b.style.left=p.x+'px'; b.style.top=p.y+'px' });
     drawLines();
+    if(boardHover(e))return;
     const under=document.elementsFromPoint(e.clientX,e.clientY).map(x=>x.closest&&(x.closest('.n')||x.closest('.q'))).find(x=>x&&x.dataset.id!==drag.id&&!drag.grp.some(g=>g.n.id===(x.dataset.id||x.dataset.q)));
     setDrop(under); return }
   if(drag.type==='task'){ let g=$('.ghost'); if(!g){ g=document.createElement('div'); g.className='ghost'; g.textContent=N()[drag.id].text; document.body.appendChild(g) }
     g.style.left=(e.clientX+8)+'px'; g.style.top=(e.clientY+8)+'px';
+    if(boardHover(e))return;
     const under=document.elementsFromPoint(e.clientX,e.clientY).map(x=>x.closest&&(x.closest('.q')||x.closest('.n'))).find(Boolean); setDrop(under); return }
 });
+/* 拖到白板清單上：那張白板浮起＋藍框，停 0.3 秒（或放開）就搬過去並切到那張白板 */
+function boardHover(e){ const hit=pop.classList.contains('on')?document.elementsFromPoint(e.clientX,e.clientY).map(x=>x.closest&&x.closest('#pop [data-b]')).find(Boolean):null;
+  const btn=hit&&hit.dataset.b!==B.id?hit:null; if(drag.bBtn===btn)return !!btn;
+  clearTimeout(drag.bT); if(drag.bBtn)drag.bBtn.classList.remove('lift'); drag.bBtn=btn;
+  const el=elOf(drag.id)||$('.ghost'); if(el)el.classList.toggle('toboard',!!btn);
+  if(btn){ setDrop(null); btn.classList.add('lift'); const d=drag; d.bT=setTimeout(()=>{ if(drag===d&&d.bBtn===btn)dropToBoard(d,btn.dataset.b) },300) }
+  return !!btn }
+function dropToBoard(d,bid){ clearTimeout(d.bT); clearTimeout(lpT); if(d.bBtn)d.bBtn.classList.remove('lift'); if(drag===d)drag=null; pts.clear(); $('.ghost')?.remove(); if(d.target)d.target.classList.remove('drop','over');
+  const src=B, dst=S.boards.find(b=>b.id===bid), root=N()[d.id]; if(!dst||dst===src||!root){ render(); return }
+  if(d.grp)d.grp.forEach(g=>{ g.n.x=g.x; g.n.y=g.y });
+  const ids=[d.id,...descendants(d.id)], orig=ids.map(i=>JSON.stringify(src.nodes[i]));
+  for(const i of ids){ dst.nodes[i]=src.nodes[i]; delete src.nodes[i]; deleted.add(src.id+'/'+i); deleted.delete(dst.id+'/'+i) }
+  root.parent=null; delete root.mxq;
+  closePop(); openBoard(bid);
+  const c=s2w(innerWidth/2,innerHeight/2), dx=Math.round(c.x-60-(root.x||0)), dy=Math.round(c.y-20-(root.y||0));
+  for(const i of ids){ const n=N()[i]; n.x=(n.x||0)+dx; n.y=(n.y||0)+dy; touch(n) }
+  render(); select(d.id); save();
+  toast('已把「'+short(root.text)+'」'+(ids.length>1?'和 '+(ids.length-1)+' 個子項':'')+'搬到「'+short(dst.name)+'」','復原',()=>{
+    for(const i of ids){ delete dst.nodes[i]; deleted.add(dst.id+'/'+i); deleted.delete(src.id+'/'+i) }
+    orig.forEach(j=>{ const n=JSON.parse(j); src.nodes[n.id]=n; dirty.add(n.id) }); openBoard(src.id); select(d.id); save() }) }
 function setDrop(el){ if(drag.target===el)return; if(drag.target)drag.target.classList.remove('drop','over'); drag.target=el; if(el)el.classList.add(el.classList.contains('q')?'over':'drop') }
 function endPtr(e){
   clearTimeout(lpT); pts.delete(e.pointerId); if(!drag)return; if(drag.type==='pinch'){ if(!pts.size)drag=null; return }
-  const d=drag; drag=null; $('.ghost')?.remove(); if(d.target)d.target.classList.remove('drop','over');
+  const d=drag; if(d.bBtn&&d.moved){ dropToBoard(d,d.bBtn.dataset.b); return }
+  drag=null; $('.ghost')?.remove(); if(d.target)d.target.classList.remove('drop','over');
   if(d.type==='pan'){ if(!d.moved){ select(null); closeSheet() } return }
   if(d.type==='mx'){ if(d.moved){ touch(d.m); save() } return }
   if(d.type==='task'){ if(!d.moved){ select(d.id); if(d.zone==='title'&&!sheetFor)startTaskEdit(d.id); else if(sheetFor!==d.id)openSheet(d.id); return }
@@ -754,13 +795,13 @@ $('#bArch').onclick=()=>{ sheetFor=null; const draw=q=>{ const all=Object.values
 const pop=$('#pop');
 function closePop(){ pop.classList.remove('on') }
 $('#bBoard').onclick=e=>{ e.stopPropagation(); if(pop.classList.contains('on'))return closePop();
-  pop.innerHTML=S.boards.map(b=>'<button data-b="'+b.id+'">'+esc(b.name)+(b.id===B.id?'<span>✓</span>':'')+'</button>').join('')+'<hr><button data-x="rename">重新命名</button><button data-x="new">新增白板</button>';
+  pop.innerHTML='<div class="hint">把卡片拖到白板上，就能搬過去</div>'+S.boards.map(b=>'<button data-b="'+b.id+'">'+esc(b.name)+(b.id===B.id?'<span>✓</span>':'')+'</button>').join('')+'<hr><button data-x="rename">重新命名</button><button data-x="new">新增白板</button>';
   pop.classList.add('on') };
 pop.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b)return; closePop();
   if(b.dataset.b){ openBoard(b.dataset.b); return }
   if(b.dataset.x==='rename'){ const v=prompt('白板名稱',B.name); if(v&&v.trim()){ B.name=v.trim(); metaDirty=true; render(); save() } }
   if(b.dataset.x==='new'){ const v=prompt('新白板名稱','新白板'); if(!v)return; const bd={id:uid(),name:v.trim()||'新白板',nodes:{}}; S.boards.push(bd); metaDirty=true; openBoard(bd.id); save() } });
-document.addEventListener('pointerdown',e=>{ if(!e.target.closest('#pop')&&!e.target.closest('#bBoard'))closePop() });
+document.addEventListener('pointerdown',e=>{ if(!e.target.closest('#pop')&&!e.target.closest('#bBoard')&&!e.target.closest('#vp .n,#vp [data-t]'))closePop() });
 function openBoard(id){ if(editing)commitEdit(); const b=S.boards.find(x=>x.id===id)||S.boards[0]; B=b; S.cur=b.id; metaDirty=true; sel=null; undo=[]; redo=[]; knownIds=new Set(Object.keys(B.nodes)); closeSheet(); render();
   const v=lsGet('wbj.view.'+b.id); if(v&&isFinite(v.z)){ view=v; applyView() } else fit(); save() }
 
