@@ -194,6 +194,9 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #amb{position:fixed;inset:0;z-index:25;pointer-events:none;overflow:hidden}
 .sp{position:absolute;left:-15px;top:-11px;width:30px;height:22px;fill:var(--ink);opacity:.82;will-change:transform}
 .sp svg{display:block;width:100%;height:100%}
+.sp{pointer-events:auto;cursor:pointer;touch-action:none}
+.sp::after{content:'';position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
+.sp.fast svg{animation-duration:.08s}
 .sp.run svg{animation:legs .22s linear infinite}
 @keyframes legs{0%,49%{transform:skewX(-8deg)}50%,100%{transform:skewX(8deg)}}
 .rope{position:absolute;top:-34px;width:0;height:0;transform-origin:50% 0;will-change:transform,height}
@@ -857,9 +860,20 @@ const SPIDERS=[
     e.classList.remove('run'); await nap(3000);
     w.animate([{opacity:1},{opacity:0}],{duration:1000,fill:'forwards'}); e.classList.add('run'); await mv(e,seat,c1,700); await mv(e,c1,{x:cx-sx*40,y:cy+sy*rnd(.25,.45)*H},1800,'ease-in') }
 ];
+/* 點到小蜘蛛：嚇一跳，用最快速度往最近的邊逃走 */
+let fleeRes=null;
+amb.addEventListener('pointerdown',ev=>{ const t=ev.target.closest&&ev.target.closest('.sp'); if(!t||amb.dataset.flee)return; ev.preventDefault(); ev.stopPropagation(); amb.dataset.flee='1';
+  const r=t.getBoundingClientRect(), c={x:r.left+r.width/2,y:r.top+r.height/2}, W=innerWidth, H=innerHeight, j=()=>rnd(-70,70);
+  const outs=[[c.x,{x:-50,y:c.y+j()}],[W-c.x,{x:W+50,y:c.y+j()}],[c.y,{x:c.x+j(),y:-50}],[H-c.y,{x:c.x+j(),y:H+50}]].sort((a,b)=>a[0]-b[0]);
+  const to=outs[Math.random()<.75?0:1][1], d=face(c,to);
+  amb.querySelectorAll('.rope i,.cweb').forEach(x=>x.animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'}));
+  amb.querySelectorAll('.sp').forEach(x=>x.style.visibility='hidden');
+  const e=spEl(true); e.classList.add('fast'); e.style.pointerEvents='none'; amb.appendChild(e);
+  e.animate([{transform:tf(c,d)+' scale(1)'},{transform:tf(c,d)+' scale(1.4)'},{transform:tf(c,d)+' scale(1)'}],{duration:130,fill:'forwards'}).finished
+    .then(()=>mv(e,c,to,Math.max(300,Math.min(650,dist(c,to)*1.0)),'cubic-bezier(.45,0,.9,.45)',d)).then(()=>{ if(fleeRes)fleeRes() }) });
 async function spiderVisit(i){ if(ambBusy||REDUCE||document.hidden||$('#splash'))return false; ambBusy=true;
   if(i==null){ do{ i=Math.floor(Math.random()*SPIDERS.length) }while(i===ambLast) } ambLast=i;
-  try{ await SPIDERS[i](innerWidth,innerHeight) }catch(e){} finally{ amb.innerHTML=''; ambBusy=false } return true }
+  try{ await Promise.race([SPIDERS[i](innerWidth,innerHeight),new Promise(r=>fleeRes=r)]) }catch(e){} finally{ amb.innerHTML=''; delete amb.dataset.flee; fleeRes=null; ambBusy=false } return true }
 setInterval(()=>spiderVisit(),30000);
 
 /* ============ boot ============ */
