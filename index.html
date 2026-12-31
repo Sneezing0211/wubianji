@@ -182,6 +182,14 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #splash div{font-size:28px;font-weight:800;letter-spacing:.06em}
 #splash input{display:block;margin:18px auto 0;width:min(320px,80vw);border:0;border-radius:12px;padding:12px 14px;background:var(--card);box-shadow:var(--shadow);outline:none;font-size:15px;letter-spacing:0}
 #splash button{display:block;margin:10px auto 0;background:var(--accent);color:#fff;border-radius:12px;padding:10px 22px;font-size:15px;font-weight:600;letter-spacing:0}
+.web{position:absolute;left:50%;top:0;width:0;height:40vh;transform-origin:50% 0;animation:webSwing 1s both,webSway 1.6s 1s ease-in-out infinite alternate}
+.web .silk{position:absolute;left:-.75px;top:0;width:1.5px;height:100%;background:var(--ink);opacity:.55}
+.web .spd{position:absolute;left:-54px;bottom:-72px;width:108px;height:78px;fill:var(--ink)}
+#splash .ttl{margin-top:34vh;animation:ttlIn .5s .45s both}
+@keyframes webSwing{0%{height:0;transform:rotate(-34deg);animation-timing-function:cubic-bezier(.3,0,.6,1)}26%{height:40vh;transform:rotate(-34deg);animation-timing-function:ease-in-out}48%{height:40vh;transform:rotate(26deg);animation-timing-function:ease-in-out}68%{height:40vh;transform:rotate(-15deg);animation-timing-function:ease-in-out}86%{height:40vh;transform:rotate(7deg);animation-timing-function:ease-in-out}100%{height:40vh;transform:rotate(0)}}
+@keyframes webSway{from{transform:rotate(0)}to{transform:rotate(4deg)}}
+@keyframes ttlIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.web,#splash .ttl{animation:none}}
 #splash small{display:block;text-align:center;color:var(--ink2);font-size:13px;font-weight:400;margin-top:8px;letter-spacing:0}
 #empty{position:fixed;inset:0;display:none;place-items:center;pointer-events:none;color:var(--ink2);text-align:center}
 #empty.on{display:grid}
@@ -253,11 +261,12 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 </aside>
 
 <div id="toast"><span id="tMsg"></span><button id="tBtn"></button></div>
-<div id="splash"><div>無邊際<small>載入中…</small></div></div>
+<div id="splash"><span class="web"><i class="silk"></i><svg class="spd" viewBox="0 0 18 13" shape-rendering="crispEdges"><path d="M2 0h1v1h-1zM15 0h1v1h-1zM3 1h1v1h-1zM14 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM7 2h4v1h-4zM13 2h1v1h-1zM17 2h1v1h-1zM1 3h1v1h-1zM5 3h7v1h-7zM13 3h1v1h-1zM16 3h1v1h-1zM2 4h1v1h-1zM5 4h8v1h-8zM15 4h1v1h-1zM3 5h2v1h-2zM6 5h6v1h-6zM13 5h2v1h-2zM0 6h1v1h-1zM5 6h8v1h-8zM17 6h1v1h-1zM1 7h4v1h-4zM6 7h6v1h-6zM13 7h4v1h-4zM5 8h8v1h-8zM3 9h2v1h-2zM6 9h1v1h-1zM8 9h2v1h-2zM11 9h1v1h-1zM13 9h2v1h-2zM2 10h1v1h-1zM6 10h6v1h-6zM15 10h1v1h-1zM1 11h1v1h-1zM7 11h4v1h-4zM16 11h1v1h-1zM0 12h1v1h-1zM7 12h1v1h-1zM10 12h1v1h-1zM17 12h1v1h-1z"/></svg></span><div class="ttl">無邊際</div></div>
 
 <script>
 (function(){
 'use strict';
+const T0=performance.now();
 /* ============ backend bridge (Apps Script / local fallback) ============ */
 const GAS = typeof google!=='undefined' && google.script && google.script.run;
 const API = 'https://script.google.com/macros/s/AKfycbzQ3B8yBqbgeTloAJ6m5pZL4nQwN7ZaXmNp6vPM6kePNo9Fu4XGJ3XnZk6opLsMtRPRWw/exec'; // GitHub 版：Apps Script「任何人」部署的 /exec 網址；Apps Script 內開啟時不用
@@ -323,7 +332,7 @@ function fromLegacy(old){
 function welcome(){
   const r={id:uid(),parent:null,order:0,text:'我的想法',x:0,y:0,color:'c4'};
   const a={id:uid(),parent:r.id,order:1,text:'按 Tab 新增子主題',x:220,y:-60};
-  const b={id:uid(),parent:r.id,order:2,text:'點兩下編輯，拖曳移動',x:220,y:10};
+  const b={id:uid(),parent:r.id,order:2,text:'點兩下看詳細，拖曳移動',x:220,y:10};
   const c={id:uid(),parent:r.id,order:3,text:'點「詳細」寫內文和每日進度',x:220,y:80,body:'做完按 ✓ 完成，就會收進「已完成」。'};
   const nodes={}; [r,a,b,c].forEach(n=>nodes[n.id]=n);
   const bd={id:uid(),name:'我的白板',nodes}; return {v:2,boards:[bd],cur:bd.id};
@@ -452,7 +461,7 @@ function commitEdit(){ if(!editing)return; const id=editing; editing=null; const
   const v=e.querySelector('.t').innerText.replace(/\n+$/,''); if(v!==n.text){ n.text=v; touch(n); save() } else undo.pop(); render(); select(id) }
 
 /* ============ pointer: pan / drag / pinch ============ */
-const pts=new Map(); let drag=null, lpT=0;
+const pts=new Map(); let drag=null, lpT=0, lastTap={id:null,t:0};
 vp.addEventListener('pointerdown',e=>{
   if(e.button===2)return; if(e.target.closest('.addrow,input,textarea,.tx[contenteditable]'))return; vp.setPointerCapture(e.pointerId); pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); closeMenu();
   clearTimeout(lpT); if(e.pointerType!=='mouse'&&pts.size===1){ const x=e.clientX,y=e.clientY,tg=e.target; lpT=setTimeout(()=>{ if(drag&&(drag.moved||drag.type==='pinch'))return; drag=null; showCtx(x,y,tg,true) },520) }
@@ -497,10 +506,10 @@ function endPtr(e){
   const d=drag; drag=null; $('.ghost')?.remove(); if(d.target)d.target.classList.remove('drop','over');
   if(d.type==='pan'){ if(!d.moved){ select(null); closeSheet() } return }
   if(d.type==='mx'){ if(d.moved){ touch(d.m); save() } return }
-  if(d.type==='task'){ if(!d.moved){ select(d.id); if(d.zone==='title')startTaskEdit(d.id); else openSheet(d.id); return }
+  if(d.type==='task'){ if(!d.moved){ select(d.id); if(d.zone==='title'&&!sheetFor)startTaskEdit(d.id); else if(sheetFor!==d.id)openSheet(d.id); return }
     const t=N()[d.id], tg=d.target; if(tg){ const pid=tg.dataset.q||tg.dataset.id; if(pid&&pid!==t.parent&&pid!==t.id){ moveTo(t,pid,e); return } } render(); return }
   if(d.type==='node'){ const n=N()[d.id];
-    if(!d.moved){ const now=Date.now(); if(sel===d.id&&now-(d.last||0)<0&&false){} select(d.id); return }
+    if(!d.moved){ const now=Date.now(), dbl=lastTap.id===d.id&&now-lastTap.t<400; lastTap={id:d.id,t:now}; select(d.id); if(dbl||(sheetFor&&sheetFor!==d.id)){ if(sheetFor!==d.id)openSheet(d.id) } return }
     if(d.target){ const pid=d.target.dataset.q||d.target.dataset.id; if(pid&&!descendants(n.id).includes(pid)){ moveTo(n,pid,e); return } }
     d.grp.forEach(g=>touch(g.n)); save(); placeAct() }
 }
@@ -510,7 +519,6 @@ function moveTo(n,pid,e){ const p=N()[pid]; n.parent=pid; const sib=kids(pid).fi
   if(isQuad(p)&&!n.x&&!n.y){ n.x=p.x; n.y=p.y }
   render(); save(); toast('已移到「'+short(isQuad(p)?QUADS[p.mxq-1][0]:p.text)+'」') }
 vp.addEventListener('pointerup',endPtr); vp.addEventListener('pointercancel',endPtr);
-vp.addEventListener('dblclick',e=>{ const ne=e.target.closest('.n'); if(ne)startEdit(ne.dataset.id) });
 vp.addEventListener('wheel',e=>{ e.preventDefault(); if(e.ctrlKey||e.metaKey){ zoomAt(e.clientX,e.clientY,view.z*Math.pow(1.01,-e.deltaY)) } else { view.x-=e.deltaX; view.y-=e.deltaY; applyView() } },{passive:false});
 let gz=1; document.addEventListener('gesturestart',e=>{e.preventDefault();gz=view.z}); document.addEventListener('gesturechange',e=>{e.preventDefault();zoomAt(e.clientX||innerWidth/2,e.clientY||innerHeight/2,gz*e.scale)});
 
@@ -804,7 +812,7 @@ async function boot(){
   knownIds=new Set(Object.keys(B.nodes));
   render();
   const v=lsGet('wbj.view.'+B.id); if(v&&isFinite(v.z)){ view=v; applyView() } else fit();
-  $('#splash').style.opacity=0; setTimeout(()=>$('#splash').remove(),300);
+  { const sp=$('#splash'); sp.style.pointerEvents='none'; const still=matchMedia('(prefers-reduced-motion:reduce)').matches||!sp.querySelector('.web'); const wait=still?0:Math.max(0,1000-(performance.now()-T0)); setTimeout(()=>{ sp.style.opacity=0; setTimeout(()=>sp.remove(),300) },wait) }
   if(fromLeg){ for(const b of S.boards) for(const id in b.nodes) dirty.add(id); metaDirty=true; await flush(); toast('已從「'+fromLeg+'」匯入 '+S.boards.length+' 張白板') }
   else if(!S.rev){ save() }
 }
