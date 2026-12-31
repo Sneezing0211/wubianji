@@ -15,7 +15,7 @@ const toText = r => { if (!r.dueDate) return ""; const d = r.dueDate;
 const toDate = s => { const m = /^(\d+)-(\d+)-(\d+)(?: (\d+):(\d+))?$/.exec(s); if (!m) return null;
   return m[4] == null ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) - TPE); };
 
-function readState() { try { return JSON.parse(fm.readString(STATE)); } catch (e) { return { applied: {} }; } }
+function readState() { try { const s = fm.fileExists(STATE) ? JSON.parse(fm.readString(STATE)) : null; if (s && s.applied && typeof s.applied === "object") return s; } catch (e) {} return { applied: {} }; }
 function writeState(s) { const k = Object.keys(s.applied); k.slice(0, Math.max(0, k.length - 300)).forEach(x => delete s.applied[x]); fm.writeString(STATE, JSON.stringify(s)); }
 
 async function getKey() {
