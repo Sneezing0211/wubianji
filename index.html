@@ -854,7 +854,7 @@ setInterval(refresh,60000);
 addEventListener('beforeunload',e=>{ if(dirty.size||deleted.size||saving){ flush(); e.preventDefault(); e.returnValue='' } });
 
 
-/* ============ 小蜘蛛：每 30 秒出來逛 10 秒，五種走法，不擋操作 ============ */
+/* ============ 小蜘蛛：每 20 分鐘出來逛 10 秒，五種走法，不擋操作 ============ */
 const SPD='<svg viewBox="0 0 18 13" shape-rendering="crispEdges"><path d="M2 0h1v1h-1zM15 0h1v1h-1zM3 1h1v1h-1zM14 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM7 2h4v1h-4zM13 2h1v1h-1zM17 2h1v1h-1zM1 3h1v1h-1zM5 3h7v1h-7zM13 3h1v1h-1zM16 3h1v1h-1zM2 4h1v1h-1zM5 4h8v1h-8zM15 4h1v1h-1zM3 5h2v1h-2zM6 5h6v1h-6zM13 5h2v1h-2zM0 6h1v1h-1zM5 6h8v1h-8zM17 6h1v1h-1zM1 7h4v1h-4zM6 7h6v1h-6zM13 7h4v1h-4zM5 8h8v1h-8zM3 9h2v1h-2zM6 9h1v1h-1zM8 9h2v1h-2zM11 9h1v1h-1zM13 9h2v1h-2zM2 10h1v1h-1zM6 10h6v1h-6zM15 10h1v1h-1zM1 11h1v1h-1zM7 11h4v1h-4zM16 11h1v1h-1zM0 12h1v1h-1zM7 12h1v1h-1zM10 12h1v1h-1zM17 12h1v1h-1z"/></svg>';
 const amb=$('#amb'); let ambBusy=false, ambLast=-1;
 const rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)], nap=ms=>new Promise(r=>setTimeout(r,ms));
@@ -915,7 +915,7 @@ amb.addEventListener('pointerdown',ev=>{ const t=ev.target.closest&&ev.target.cl
 async function spiderVisit(i){ if(ambBusy||REDUCE||document.hidden||$('#splash'))return false; ambBusy=true;
   if(i==null){ do{ i=Math.floor(Math.random()*SPIDERS.length) }while(i===ambLast) } ambLast=i;
   try{ await Promise.race([SPIDERS[i](innerWidth,innerHeight),new Promise(r=>fleeRes=r)]) }catch(e){} finally{ amb.innerHTML=''; delete amb.dataset.flee; fleeRes=null; ambBusy=false } return true }
-setInterval(()=>spiderVisit(),30000);
+setInterval(()=>spiderVisit(),20*60*1000);
 
 /* ============ boot ============ */
 async function boot(){
